@@ -914,11 +914,11 @@
           <div class="qr-controls">
             <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-weight:600;">
               <input type="checkbox" id="chkCompactQr" checked>
-              Partial &amp; Failed Only (recommended for QR)
+              Ultra-Compact Bit-Packed QR (all tests in 1 tiny QR!)
             </label>
             <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-weight:600;">
-              <input type="checkbox" id="chkQrUrlMode" checked>
-              Encode Full #diag= URL (off = compact text)
+              <input type="checkbox" id="chkQrUrlMode">
+              Include Full #diag2= URL (off = shortest QR code)
             </label>
             <span class="mono" id="qrByteInfo">Payload: 0 bytes</span>
           </div>
@@ -1066,33 +1066,74 @@
         });
       }
 
+      function testCssVariables() {
+        try {
+          if (window.CSS && window.CSS.supports && window.CSS.supports('--a', '0')) {
+            return { ok: true, detail: 'CSS.supports OK' };
+          }
+          var probe = document.createElement('div');
+          probe.style.setProperty('--diag-v', 'rgb(1, 2, 3)');
+          probe.style.color = 'var(--diag-v)';
+          document.body.appendChild(probe);
+          var computed = '';
+          if (window.getComputedStyle) {
+            computed = window.getComputedStyle(probe).color || '';
+          }
+          document.body.removeChild(probe);
+          if (computed === 'rgb(1, 2, 3)') {
+            return { ok: true, detail: 'Computed OK (CSS.supports quirk)' };
+          }
+        } catch (e) {}
+        return { ok: false, detail: 'Unsupported' };
+      }
+
       function runAllTests() {
         allResults = [];
         updateEnvironment();
 
-        // 1. JavaScript & ES Features
+        // 1. JavaScript & Language
         var catJs = '1. JavaScript & Language';
         addResult(catJs, 'JSON.parse / stringify', (window.JSON && JSON.parse && JSON.stringify) ? 'pass' : 'fail', 'Native JSON serialization support.', (window.JSON ? 'Available' : 'Missing'));
         addResult(catJs, 'Promise', (typeof window.Promise === 'function') ? 'pass' : 'fail', 'Asynchronous Promise constructor.', (typeof window.Promise === 'function' ? 'Supported' : 'Not supported'));
+        addResult(catJs, 'Promise.allSettled', (window.Promise && typeof Promise.allSettled === 'function') ? 'pass' : 'warn', 'ES2020 Promise combinator.', (window.Promise && typeof Promise.allSettled === 'function' ? 'Supported' : 'Not supported'));
+        addResult(catJs, 'Promise.any', (window.Promise && typeof Promise.any === 'function') ? 'pass' : 'warn', 'ES2021 Promise combinator.', (window.Promise && typeof Promise.any === 'function' ? 'Supported' : 'Not supported'));
         addResult(catJs, 'Arrow Functions & let/const', testJsSyntax('const f = (x) => x * 2; let y = f(2);') ? 'pass' : 'fail', 'ES6 syntax parsing check.', testJsSyntax('const f = (x) => x * 2;') ? 'Parsed OK' : 'SyntaxError');
         addResult(catJs, 'Classes & Template Literals', testJsSyntax('class A { m(){ return `ok`; } }') ? 'pass' : 'fail', 'ES6 class and template string syntax.', testJsSyntax('class A {}') ? 'Parsed OK' : 'SyntaxError');
         addResult(catJs, 'async / await', testJsSyntax('async function a(){ await Promise.resolve(1); }') ? 'pass' : 'fail', 'ES2017 async function syntax.', testJsSyntax('async function a(){ await Promise.resolve(1); }') ? 'Parsed OK' : 'SyntaxError');
         addResult(catJs, 'Optional Chaining (?.)', testJsSyntax('var o={}; return o?.a?.b;') ? 'pass' : 'fail', 'ES2020 optional chaining operator.', testJsSyntax('var o={}; return o?.a?.b;') ? 'Parsed OK' : 'SyntaxError');
         addResult(catJs, 'Nullish Coalescing (??)', testJsSyntax('var x = null ?? 1;') ? 'pass' : 'fail', 'ES2020 nullish coalescing operator.', testJsSyntax('var x = null ?? 1;') ? 'Parsed OK' : 'SyntaxError');
+        addResult(catJs, 'Logical Assignment (??=)', testJsSyntax('var x = null; x ??= 1;') ? 'pass' : 'warn', 'ES2021 logical assignment operators.', testJsSyntax('var x = null; x ??= 1;') ? 'Parsed OK' : 'SyntaxError');
+        addResult(catJs, 'Private Class Fields (#x)', testJsSyntax('class C { #x = 1; get() { return this.#x; } }') ? 'pass' : 'warn', 'ES2022 private class fields.', testJsSyntax('class C { #x = 1; }') ? 'Parsed OK' : 'SyntaxError');
         addResult(catJs, 'BigInt', (typeof window.BigInt === 'function') ? 'pass' : 'fail', 'Arbitrary precision integer support.', (typeof window.BigInt === 'function' ? 'Supported' : 'Not supported'));
         addResult(catJs, 'Proxy & Reflect', (typeof window.Proxy === 'function' && typeof window.Reflect === 'object') ? 'pass' : 'fail', 'ES6 metaprogramming APIs.', (typeof window.Proxy === 'function' ? 'Supported' : 'Not supported'));
+        addResult(catJs, 'Map / Set / WeakMap', (typeof window.Map === 'function' && typeof window.Set === 'function' && typeof window.WeakMap === 'function') ? 'pass' : 'fail', 'ES6 collection types.', (typeof window.Map === 'function' ? 'Supported' : 'Not supported'));
+        addResult(catJs, 'WeakRef / FinalizationRegistry', (typeof window.WeakRef === 'function') ? 'pass' : 'warn', 'ES2021 weak references.', (typeof window.WeakRef === 'function' ? 'Supported' : 'Not supported'));
+        addResult(catJs, 'Array.prototype.at', (typeof Array.prototype.at === 'function') ? 'pass' : 'warn', 'ES2022 negative indexing on arrays.', (typeof Array.prototype.at === 'function' ? 'Supported' : 'Not supported'));
+        addResult(catJs, 'Object.hasOwn', (typeof Object.hasOwn === 'function') ? 'pass' : 'warn', 'ES2022 safe own-property check.', (typeof Object.hasOwn === 'function' ? 'Supported' : 'Not supported'));
         addResult(catJs, 'structuredClone', (typeof window.structuredClone === 'function') ? 'pass' : 'warn', 'Deep cloning via structured clone algorithm.', (typeof window.structuredClone === 'function' ? 'Supported' : 'Not supported'));
+        addResult(catJs, 'Intl API', (typeof window.Intl === 'object' && typeof Intl.DateTimeFormat === 'function') ? 'pass' : 'warn', 'Internationalization formatting API.', (typeof window.Intl === 'object' ? 'Supported' : 'Not supported'));
+        addResult(catJs, 'TextEncoder / TextDecoder', (typeof window.TextEncoder === 'function' && typeof window.TextDecoder === 'function') ? 'pass' : 'warn', 'UTF-8 byte encoding/decoding.', (typeof window.TextEncoder === 'function' ? 'Supported' : 'Not supported'));
 
         // 2. CSS & Layout
         var catCss = '2. CSS & Layout';
         addResult(catCss, 'Flexbox', cssSupports('display', 'flex') ? 'pass' : 'fail', 'CSS Flexible Box Layout.', cssSupports('display', 'flex') ? 'display: flex' : 'Unsupported');
         addResult(catCss, 'CSS Grid', cssSupports('display', 'grid') ? 'pass' : 'fail', 'Two-dimensional CSS Grid Layout.', cssSupports('display', 'grid') ? 'display: grid' : 'Unsupported');
-        addResult(catCss, 'CSS Variables (--var)', cssSupports('--a', '0') ? 'pass' : 'fail', 'CSS Custom Properties.', cssSupports('--a', '0') ? 'Supported' : 'Unsupported');
+        addResult(catCss, 'CSS Subgrid', cssSupports('grid-template-columns', 'subgrid') ? 'pass' : 'warn', 'Nested CSS Grid alignment.', cssSupports('grid-template-columns', 'subgrid') ? 'Supported' : 'Not supported');
+        var cssVarRes = testCssVariables();
+        addResult(catCss, 'CSS Variables (--var)', cssVarRes.ok ? 'pass' : 'fail', 'CSS Custom Properties.', cssVarRes.detail);
         addResult(catCss, 'position: sticky', (cssSupports('position', 'sticky') || cssSupports('position', '-webkit-sticky')) ? 'pass' : 'fail', 'Sticky positioned elements.', (cssSupports('position', 'sticky') || cssSupports('position', '-webkit-sticky')) ? 'Supported' : 'Unsupported');
         addResult(catCss, 'backdrop-filter', (cssSupports('backdrop-filter', 'blur(4px)') || cssSupports('-webkit-backdrop-filter', 'blur(4px)')) ? 'pass' : 'warn', 'Translucent background blur effect.', (cssSupports('backdrop-filter', 'blur(4px)') || cssSupports('-webkit-backdrop-filter', 'blur(4px)')) ? 'Supported' : 'Not supported');
         addResult(catCss, 'aspect-ratio', cssSupports('aspect-ratio', '16 / 9') ? 'pass' : 'warn', 'Native CSS aspect-ratio property.', cssSupports('aspect-ratio', '16 / 9') ? 'Supported' : 'Not supported');
         addResult(catCss, 'clamp() / min() / max()', cssSupports('width', 'clamp(10px, 5vw, 100px)') ? 'pass' : 'warn', 'CSS math comparison functions.', cssSupports('width', 'clamp(10px, 5vw, 100px)') ? 'Supported' : 'Not supported');
         addResult(catCss, 'Container Queries', cssSupports('container-type', 'inline-size') ? 'pass' : 'warn', 'CSS @container responsive queries.', cssSupports('container-type', 'inline-size') ? 'Supported' : 'Not supported');
+        addResult(catCss, 'CSS :has() Selector', (window.CSS && CSS.supports && CSS.supports('selector(:has(*))')) ? 'pass' : 'warn', 'Parent selector relational pseudo-class.', (window.CSS && CSS.supports && CSS.supports('selector(:has(*))') ? 'Supported' : 'Not supported'));
+        addResult(catCss, 'CSS Gap (Flexbox/Grid)', cssSupports('gap', '10px') ? 'pass' : 'warn', 'Shorthand row/column gap spacing.', cssSupports('gap', '10px') ? 'Supported' : 'Not supported');
+        addResult(catCss, 'CSS filter', cssSupports('filter', 'blur(2px)') ? 'pass' : 'warn', 'Graphical CSS filters.', cssSupports('filter', 'blur(2px)') ? 'Supported' : 'Not supported');
+        addResult(catCss, 'CSS clip-path', cssSupports('clip-path', 'circle(50%)') ? 'pass' : 'warn', 'Vector clipping regions in CSS.', cssSupports('clip-path', 'circle(50%)') ? 'Supported' : 'Not supported');
+        addResult(catCss, 'CSS scroll-snap', cssSupports('scroll-snap-type', 'x mandatory') ? 'pass' : 'warn', 'Native scroll snapping.', cssSupports('scroll-snap-type', 'x mandatory') ? 'Supported' : 'Not supported');
+        addResult(catCss, 'Dynamic Viewport (dvh)', cssSupports('height', '100dvh') ? 'pass' : 'warn', 'Dynamic mobile viewport units.', cssSupports('height', '100dvh') ? 'Supported' : 'Not supported');
+        addResult(catCss, 'CSS Animations / Transitions', (cssSupports('animation-name', 'a') && cssSupports('transition', 'all 0.2s')) ? 'pass' : 'fail', 'Keyframes & smooth transitions.', (cssSupports('animation-name', 'a') ? 'Supported' : 'Unsupported'));
+        addResult(catCss, 'CSS color-mix()', cssSupports('color', 'color-mix(in srgb, red, blue)') ? 'pass' : 'warn', 'Native CSS color mixing.', cssSupports('color', 'color-mix(in srgb, red, blue)') ? 'Supported' : 'Not supported');
 
         // 3. Graphics & Media
         var catMedia = '3. Graphics & Media';
@@ -1102,6 +1143,7 @@
           hasCanvas = !!(c.getContext && c.getContext('2d'));
         } catch (e) {}
         addResult(catMedia, 'Canvas 2D', hasCanvas ? 'pass' : 'fail', '2D bitmap drawing surface.', hasCanvas ? 'getContext("2d") OK' : 'Unsupported');
+        addResult(catMedia, 'OffscreenCanvas', (typeof window.OffscreenCanvas === 'function') ? 'pass' : 'warn', 'Background/worker canvas rendering.', (typeof window.OffscreenCanvas === 'function' ? 'Supported' : 'Unavailable'));
 
         var hasWebGL = false;
         try {
@@ -1116,20 +1158,36 @@
           hasWebGL2 = !!(cg2.getContext && cg2.getContext('webgl2'));
         } catch (e) {}
         addResult(catMedia, 'WebGL 2', hasWebGL2 ? 'pass' : 'warn', 'Next-gen 3D graphics context.', hasWebGL2 ? 'WebGL2 context OK' : 'Unavailable');
+        addResult(catMedia, 'WebGPU', !!(navigator.gpu) ? 'pass' : 'warn', 'Modern low-level GPU API.', navigator.gpu ? 'Supported' : 'Unavailable');
 
         var hasSvg = !!(document.createElementNS && document.createElementNS('http://www.w3.org/2000/svg', 'svg').createSVGRect);
         addResult(catMedia, 'Inline SVG', hasSvg ? 'pass' : 'fail', 'Scalable Vector Graphics rendering.', hasSvg ? 'Supported' : 'Unsupported');
 
         var vid = document.createElement('video');
-        var mp4 = (vid && vid.canPlayType) ? vid.canPlayType('video/mp4; codecs="avc1.42E01E"') : '';
-        var webm = (vid && vid.canPlayType) ? vid.canPlayType('video/webm; codecs="vp8, vorbis"') : '';
-        var av1 = (vid && vid.canPlayType) ? vid.canPlayType('video/mp4; codecs="av01.0.05M.08"') : '';
+        function vidType(t) { return (vid && vid.canPlayType) ? vid.canPlayType(t) : ''; }
+        var mp4 = vidType('video/mp4; codecs="avc1.42E01E"');
+        var hevc = vidType('video/mp4; codecs="hvc1.1.6.L93.B0"');
+        var webm = vidType('video/webm; codecs="vp8, vorbis"');
+        var vp9 = vidType('video/webm; codecs="vp9"');
+        var av1 = vidType('video/mp4; codecs="av01.0.05M.08"');
         addResult(catMedia, 'Video: MP4 (H.264)', mp4 === 'probably' ? 'pass' : (mp4 === 'maybe' ? 'warn' : 'fail'), 'Native H.264 video playback.', 'canPlayType: ' + (mp4 || 'none'));
-        addResult(catMedia, 'Video: WebM (VP8)', webm === 'probably' ? 'pass' : (webm === 'maybe' ? 'warn' : 'fail'), 'Open WebM video playback.', 'canPlayType: ' + (webm || 'none'));
+        addResult(catMedia, 'Video: HEVC (H.265)', hevc === 'probably' ? 'pass' : (hevc === 'maybe' ? 'warn' : 'fail'), 'High Efficiency Video Coding.', 'canPlayType: ' + (hevc || 'none'));
+        addResult(catMedia, 'Video: WebM (VP8)', webm === 'probably' ? 'pass' : (webm === 'maybe' ? 'warn' : 'fail'), 'Open WebM VP8 video playback.', 'canPlayType: ' + (webm || 'none'));
+        addResult(catMedia, 'Video: WebM (VP9)', vp9 === 'probably' ? 'pass' : (vp9 === 'maybe' ? 'warn' : 'fail'), 'Open WebM VP9 video playback.', 'canPlayType: ' + (vp9 || 'none'));
         addResult(catMedia, 'Video: AV1', av1 === 'probably' ? 'pass' : (av1 === 'maybe' ? 'warn' : 'fail'), 'Modern AV1 video codec.', 'canPlayType: ' + (av1 || 'none'));
+
+        var aud = document.createElement('audio');
+        function audType(t) { return (aud && aud.canPlayType) ? aud.canPlayType(t) : ''; }
+        var mp3 = audType('audio/mpeg');
+        var ogg = audType('audio/ogg; codecs="vorbis"');
+        var opus = audType('audio/ogg; codecs="opus"');
+        addResult(catMedia, 'Audio: MP3', mp3 === 'probably' ? 'pass' : (mp3 === 'maybe' ? 'warn' : 'fail'), 'MPEG Audio Layer III.', 'canPlayType: ' + (mp3 || 'none'));
+        addResult(catMedia, 'Audio: Ogg Vorbis', ogg === 'probably' ? 'pass' : (ogg === 'maybe' ? 'warn' : 'fail'), 'Open Ogg Vorbis audio.', 'canPlayType: ' + (ogg || 'none'));
+        addResult(catMedia, 'Audio: Opus', opus === 'probably' ? 'pass' : (opus === 'maybe' ? 'warn' : 'fail'), 'Low-latency Opus audio codec.', 'canPlayType: ' + (opus || 'none'));
 
         var hasAudio = !!(window.AudioContext || window.webkitAudioContext);
         addResult(catMedia, 'Web Audio API', hasAudio ? 'pass' : 'fail', 'Low-latency audio synthesis/processing.', hasAudio ? 'Supported' : 'Unsupported');
+        addResult(catMedia, 'MediaSource (MSE)', (typeof window.MediaSource === 'function') ? 'pass' : 'warn', 'Adaptive streaming (HLS/DASH).', (typeof window.MediaSource === 'function' ? 'Supported' : 'Unavailable'));
 
         // 4. Storage & Network
         var catStore = '4. Storage & Network';
@@ -1146,7 +1204,11 @@
         addResult(catStore, 'IndexedDB', !!window.indexedDB ? 'pass' : 'fail', 'Structured client-side database.', window.indexedDB ? 'Supported' : 'Unsupported');
         addResult(catStore, 'Cache API', ('caches' in window) ? 'pass' : 'warn', 'Service Worker HTTP cache storage.', ('caches' in window) ? 'Supported' : 'Unavailable');
         addResult(catStore, 'Fetch API', (typeof window.fetch === 'function') ? 'pass' : 'fail', 'Modern promise-based HTTP client.', (typeof window.fetch === 'function' ? 'Supported' : 'Use XMLHttpRequest'));
+        addResult(catStore, 'AbortController', (typeof window.AbortController === 'function') ? 'pass' : 'warn', 'Cancelable fetch/async requests.', (typeof window.AbortController === 'function' ? 'Supported' : 'Unavailable'));
         addResult(catStore, 'WebSocket', (typeof window.WebSocket === 'function') ? 'pass' : 'fail', 'Full-duplex socket communication.', (typeof window.WebSocket === 'function' ? 'Supported' : 'Unsupported'));
+        addResult(catStore, 'EventSource (SSE)', (typeof window.EventSource === 'function') ? 'pass' : 'warn', 'Server-Sent Events streaming.', (typeof window.EventSource === 'function' ? 'Supported' : 'Unavailable'));
+        addResult(catStore, 'BroadcastChannel', (typeof window.BroadcastChannel === 'function') ? 'pass' : 'warn', 'Cross-tab messaging channel.', (typeof window.BroadcastChannel === 'function' ? 'Supported' : 'Unavailable'));
+        addResult(catStore, 'navigator.sendBeacon', (typeof navigator.sendBeacon === 'function') ? 'pass' : 'warn', 'Non-blocking analytics beacons.', (typeof navigator.sendBeacon === 'function' ? 'Supported' : 'Unavailable'));
         addResult(catStore, 'Service Worker', !!(navigator.serviceWorker) ? 'pass' : 'warn', 'Offline caching & background sync.', navigator.serviceWorker ? 'Supported' : 'Unavailable (check HTTPS)');
         addResult(catStore, 'WebRTC (RTCPeerConnection)', !!(window.RTCPeerConnection || window.webkitRTCPeerConnection) ? 'pass' : 'warn', 'Peer-to-peer audio/video/data.', (window.RTCPeerConnection || window.webkitRTCPeerConnection) ? 'Supported' : 'Unavailable');
 
@@ -1158,21 +1220,32 @@
         addResult(catDev, 'Pointer Events', !!window.PointerEvent ? 'pass' : 'warn', 'Unified mouse/touch/pen input.', window.PointerEvent ? 'Supported' : 'Unsupported');
         addResult(catDev, 'Gamepad API', (typeof navigator.getGamepads === 'function') ? 'pass' : 'warn', 'USB/Bluetooth controller support.', (typeof navigator.getGamepads === 'function') ? 'Supported' : 'Unsupported');
         addResult(catDev, 'Notifications API', ('Notification' in window) ? 'pass' : 'warn', 'System desktop/mobile notifications.', ('Notification' in window) ? 'Supported' : 'Unsupported');
+        addResult(catDev, 'Fullscreen API', !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen) ? 'pass' : 'warn', 'Native fullscreen mode.', !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen) ? 'Supported' : 'Unavailable');
+        addResult(catDev, 'Vibration API', (typeof navigator.vibrate === 'function') ? 'pass' : 'warn', 'Haptic vibration feedback.', (typeof navigator.vibrate === 'function' ? 'Supported' : 'Unavailable'));
+        addResult(catDev, 'Battery Status API', (typeof navigator.getBattery === 'function') ? 'pass' : 'warn', 'Device battery level info.', (typeof navigator.getBattery === 'function' ? 'Supported' : 'Unavailable'));
+        addResult(catDev, 'Screen Wake Lock', !!(navigator.wakeLock) ? 'pass' : 'warn', 'Prevent screen sleep.', navigator.wakeLock ? 'Supported' : 'Unavailable');
+        addResult(catDev, 'Web Share API', (typeof navigator.share === 'function') ? 'pass' : 'warn', 'Native OS share sheet.', (typeof navigator.share === 'function' ? 'Supported' : 'Unavailable'));
         addResult(catDev, 'IntersectionObserver', !!window.IntersectionObserver ? 'pass' : 'warn', 'Async element visibility observer.', window.IntersectionObserver ? 'Supported' : 'Unsupported');
         addResult(catDev, 'ResizeObserver', !!window.ResizeObserver ? 'pass' : 'warn', 'Element size change observer.', window.ResizeObserver ? 'Supported' : 'Unsupported');
+        addResult(catDev, 'MutationObserver', !!window.MutationObserver ? 'pass' : 'fail', 'DOM change observer.', window.MutationObserver ? 'Supported' : 'Unsupported');
 
         // 6. Security & Crypto
         var catSec = '6. Security & Crypto';
         addResult(catSec, 'Secure Context (HTTPS)', window.isSecureContext ? 'pass' : 'warn', 'Required for SW, Clipboard, WebCrypto.', window.isSecureContext ? 'Secure Context' : 'Insecure / HTTP');
         addResult(catSec, 'Web Crypto (subtle)', !!(window.crypto && window.crypto.subtle) ? 'pass' : 'fail', 'Native hardware-backed cryptography.', (window.crypto && window.crypto.subtle) ? 'Supported' : 'Unavailable');
+        addResult(catSec, 'crypto.randomUUID', !!(window.crypto && typeof window.crypto.randomUUID === 'function') ? 'pass' : 'warn', 'Cryptographic UUID v4 generator.', (window.crypto && typeof window.crypto.randomUUID === 'function') ? 'Supported' : 'Unavailable');
         addResult(catSec, 'WebAuthn (Credentials)', !!window.PublicKeyCredential ? 'pass' : 'warn', 'Passkeys & biometric authentication.', window.PublicKeyCredential ? 'Supported' : 'Unavailable');
+        addResult(catSec, 'Permissions API', !!(navigator.permissions && navigator.permissions.query) ? 'pass' : 'warn', 'Query API permission states.', (navigator.permissions && navigator.permissions.query) ? 'Supported' : 'Unavailable');
 
         // 7. Workers & Performance
         var catPerf = '7. Workers & Performance';
-        addResult(catPerf, 'Web Workers', (typeof window.Worker === 'function') ? 'pass' : 'fail', 'Background JS thread execution.', (typeof window.Worker === 'function') ? 'Supported' : 'Unsupported');
+        addResult(catPerf, 'Web Workers', (typeof window.Worker === 'function') ? 'pass' : 'fail', 'Background JS thread execution.', (typeof window.Worker === 'function' ? 'Supported' : 'Unsupported'));
+        addResult(catPerf, 'SharedWorker', (typeof window.SharedWorker === 'function') ? 'pass' : 'warn', 'Cross-tab shared worker thread.', (typeof window.SharedWorker === 'function' ? 'Supported' : 'Unavailable'));
         addResult(catPerf, 'WebAssembly', (typeof window.WebAssembly === 'object') ? 'pass' : 'fail', 'Binary instruction format runtime.', (typeof window.WebAssembly === 'object' ? 'Supported' : 'Unsupported'));
-        addResult(catPerf, 'SharedArrayBuffer', (typeof window.SharedArrayBuffer === 'function') ? 'pass' : 'warn', 'Cross-thread shared memory (requires COOP/COEP).', (typeof window.SharedArrayBuffer === 'function') ? 'Available' : 'Unavailable/Isolated');
-        addResult(catPerf, 'requestAnimationFrame', (typeof window.requestAnimationFrame === 'function') ? 'pass' : 'fail', 'Smooth 60fps+ animation scheduling.', (typeof window.requestAnimationFrame === 'function') ? 'Supported' : 'Unsupported');
+        addResult(catPerf, 'SharedArrayBuffer', (typeof window.SharedArrayBuffer === 'function') ? 'pass' : 'warn', 'Cross-thread shared memory (requires COOP/COEP).', (typeof window.SharedArrayBuffer === 'function' ? 'Available' : 'Unavailable/Isolated'));
+        addResult(catPerf, 'requestAnimationFrame', (typeof window.requestAnimationFrame === 'function') ? 'pass' : 'fail', 'Smooth 60fps+ animation scheduling.', (typeof window.requestAnimationFrame === 'function' ? 'Supported' : 'Unsupported'));
+        addResult(catPerf, 'requestIdleCallback', (typeof window.requestIdleCallback === 'function') ? 'pass' : 'warn', 'Low-priority background scheduling.', (typeof window.requestIdleCallback === 'function' ? 'Supported' : 'Unavailable'));
+        addResult(catPerf, 'Web Animations API', (typeof Element.prototype.animate === 'function') ? 'pass' : 'warn', 'JS-driven element.animate().', (typeof Element.prototype.animate === 'function' ? 'Supported' : 'Unavailable'));
         addResult(catPerf, 'Performance API', !!(window.performance && window.performance.now) ? 'pass' : 'fail', 'High-resolution timing.', (window.performance && window.performance.now) ? 'Supported' : 'Unsupported');
 
         // 8. HTML5 & Forms
@@ -1181,7 +1254,11 @@
         function inputTypeOk(t) { inp.setAttribute('type', t); return inp.type === t; }
         addResult(catHtml, 'input[type="date"]', inputTypeOk('date') ? 'pass' : 'warn', 'Native date picker control.', inputTypeOk('date') ? 'Supported' : 'Text fallback');
         addResult(catHtml, 'input[type="color"]', inputTypeOk('color') ? 'pass' : 'warn', 'Native color picker control.', inputTypeOk('color') ? 'Supported' : 'Text fallback');
-        addResult(catHtml, '<dialog> Element', (typeof HTMLDialogElement === 'function') ? 'pass' : 'warn', 'Native modal dialog element.', (typeof HTMLDialogElement === 'function') ? 'Supported' : 'Unsupported');
+        addResult(catHtml, 'input[type="range"]', inputTypeOk('range') ? 'pass' : 'warn', 'Native slider control.', inputTypeOk('range') ? 'Supported' : 'Text fallback');
+        addResult(catHtml, '<dialog> Element', (typeof HTMLDialogElement === 'function') ? 'pass' : 'warn', 'Native modal dialog element.', (typeof HTMLDialogElement === 'function' ? 'Supported' : 'Unsupported'));
+        addResult(catHtml, '<details> Element', ('open' in document.createElement('details')) ? 'pass' : 'warn', 'Native disclosure widget.', ('open' in document.createElement('details') ? 'Supported' : 'Unsupported'));
+        addResult(catHtml, 'Shadow DOM', (typeof Element.prototype.attachShadow === 'function') ? 'pass' : 'warn', 'Encapsulated component DOM.', (typeof Element.prototype.attachShadow === 'function' ? 'Supported' : 'Unavailable'));
+        addResult(catHtml, 'Custom Elements', (typeof window.customElements === 'object') ? 'pass' : 'warn', 'Web Components customElements API.', (typeof window.customElements === 'object' ? 'Supported' : 'Unavailable'));
         addResult(catHtml, 'ES Modules (<script type=module>)', ('noModule' in document.createElement('script')) ? 'pass' : 'fail', 'Native JavaScript module loading.', ('noModule' in document.createElement('script')) ? 'Supported' : 'Unsupported');
 
         renderSummary();
@@ -1705,86 +1782,154 @@
           '- **Viewport:** ' + (report.vp || 'n/a'),
           '- **User-Agent:** `' + (report.ua || 'n/a') + '`',
           '',
-          '| Feature | Status | Detail |',
-          '| --- | --- | --- |'
+          '| Category | Feature | Status | Details |',
+          '| --- | --- | --- | --- |'
         ];
         for (var i = 0; i < list.length; i++) {
-          var item = list[i];
-          var st = item.s || item.status || '';
-          var label = (st === 'P' || st === 'pass') ? 'PASS' : ((st === 'W' || st === 'warn') ? 'WARN' : 'FAIL');
-          var nm = item.n || item.name || '';
-          var dt = (item.d || item.detail || '').replace(/\|/g, '/');
-          lines.push('| ' + nm + ' | ' + label + ' | ' + dt + ' |');
+          var r = list[i];
+          var cat = r.c || r.category || '';
+          var name = r.n || r.name || '';
+          var st = r.s || r.status || '';
+          var statusLabel = (st === 'P' || st === 'pass') ? 'Pass' : ((st === 'W' || st === 'warn') ? 'Partial' : 'Fail');
+          var det = String(r.d || r.detail || '').replace(/\|/g, '\\|');
+          lines.push('| ' + cat + ' | ' + name + ' | ' + statusLabel + ' | ' + det + ' |');
         }
         return lines.join('\n');
       }
 
       function getBaseViewerUrl() {
-        return String(location.href || '').split('#')[0];
+        var href = window.location.href || '';
+        var hashIdx = href.indexOf('#');
+        return hashIdx === -1 ? href : href.slice(0, hashIdx);
       }
 
       function copyTextFallback(text, label) {
-        var done = false;
-        try {
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(text).then(function () {
-              showNotice(label + ' copied to clipboard.');
-            }, function () {
-              execCopyFallback(text, label);
-            });
-            return;
-          }
-        } catch (e) {}
-        execCopyFallback(text, label);
-      }
-
-      function execCopyFallback(text, label) {
         try {
           var ta = document.createElement('textarea');
           ta.value = text;
           ta.style.position = 'fixed';
-          ta.style.top = '-1000px';
+          ta.style.top = '-9999px';
+          ta.style.left = '-9999px';
           document.body.appendChild(ta);
           ta.focus();
           ta.select();
-          done = document.execCommand('copy');
+          var ok = document.execCommand('copy');
           document.body.removeChild(ta);
-          showNotice(done ? (label + ' copied.') : ('Select and copy ' + label + ' manually.'));
+          if (ok) {
+            showNotice((label || 'Text') + ' copied to clipboard.');
+          } else {
+            showNotice('Copy failed. Please select and copy manually.');
+          }
         } catch (e) {
-          showNotice('Copy unavailable; select text manually.');
+          showNotice('Copy failed. Please select and copy manually.');
         }
       }
 
-      /* =====================================================================
-         External Viewer Rendering & Hash Parsing
-         ===================================================================== */
       function normalizeReport(raw) {
-        if (!raw || typeof raw !== 'object') return null;
-        var items = raw.results || raw.items || [];
-        var normalized = [];
-        for (var i = 0; i < items.length; i++) {
-          var it = items[i];
-          var stRaw = it.s || it.status || 'fail';
-          var status = (stRaw === 'P' || stRaw === 'pass') ? 'pass' : ((stRaw === 'W' || stRaw === 'warn') ? 'warn' : 'fail');
-          normalized.push({
-            category: it.c || it.category || 'Diagnostic',
-            name: it.n || it.name || 'Test',
-            status: status,
-            detail: it.d || it.detail || ''
+        if (!raw || typeof raw !== 'object' || !raw.results || !raw.results.length) return null;
+        var norm = [];
+        for (var i = 0; i < raw.results.length; i++) {
+          var r = raw.results[i];
+          var st = r.s || r.status || 'fail';
+          if (st === 'P') st = 'pass';
+          else if (st === 'W') st = 'warn';
+          else if (st === 'F') st = 'fail';
+          norm.push({
+            category: r.c || r.category || 'Diagnostic',
+            name: r.n || r.name || ('Test #' + (i + 1)),
+            status: st,
+            detail: r.d || r.detail || ''
           });
         }
         return {
-          ts: raw.ts || raw.generatedAt || '',
-          ua: raw.ua || raw.userAgent || '',
-          vp: raw.vp || (raw.viewport ? (raw.viewport.width + 'x' + raw.viewport.height) : ''),
+          ts: raw.ts || '',
+          ua: raw.ua || 'n/a',
+          vp: raw.vp || 'n/a',
           compact: !!raw.compact,
-          results: normalized
+          results: norm
+        };
+      }
+
+      function encodeCompactBits(results) {
+        // 2 bits per test: 00 = pass, 01 = warn, 10 = fail
+        var bytes = [];
+        var cur = 0;
+        var shift = 6;
+        for (var i = 0; i < results.length; i++) {
+          var code = results[i].status === 'pass' ? 0 : (results[i].status === 'warn' ? 1 : 2);
+          cur |= (code << shift);
+          shift -= 2;
+          if (shift < 0) {
+            bytes.push(cur);
+            cur = 0;
+            shift = 6;
+          }
+        }
+        if (shift !== 6) bytes.push(cur);
+        var out = '';
+        for (var j = 0; j < bytes.length; j += 3) {
+          var b0 = bytes[j];
+          var b1 = (j + 1 < bytes.length) ? bytes[j + 1] : 0;
+          var b2 = (j + 2 < bytes.length) ? bytes[j + 2] : 0;
+          var has1 = (j + 1 < bytes.length);
+          var has2 = (j + 2 < bytes.length);
+          var n = (b0 << 16) | (b1 << 8) | b2;
+          out += B64_CHARS.charAt((n >> 18) & 63);
+          out += B64_CHARS.charAt((n >> 12) & 63);
+          out += has1 ? B64_CHARS.charAt((n >> 6) & 63) : '';
+          out += has2 ? B64_CHARS.charAt(n & 63) : '';
+        }
+        return 'D2:' + results.length + ':' + out;
+      }
+
+      function decodeCompactBits(token) {
+        var parts = token.split(':');
+        if (parts.length < 3 || parts[0] !== 'D2') return null;
+        var count = parseInt(parts[1], 10);
+        if (isNaN(count) || count <= 0) return null;
+        var clean = parts[2].replace(/[^A-Za-z0-9\-_]/g, '');
+        var bytes = [];
+        var buf = 0, bits = 0;
+        for (var i = 0; i < clean.length; i++) {
+          var idx = B64_CHARS.indexOf(clean.charAt(i));
+          if (idx < 0) continue;
+          buf = (buf << 6) | idx;
+          bits += 6;
+          if (bits >= 8) {
+            bits -= 8;
+            bytes.push((buf >> bits) & 0xff);
+          }
+        }
+        var results = [];
+        for (var t = 0; t < count; t++) {
+          var bIdx = t >> 2;
+          var shift = 6 - ((t & 3) * 2);
+          var code = (bIdx < bytes.length) ? ((bytes[bIdx] >> shift) & 3) : 2;
+          var status = (code === 0) ? 'pass' : ((code === 1) ? 'warn' : 'fail');
+          var ref = allResults[t];
+          results.push({
+            category: ref ? ref.category : 'Diagnostic',
+            name: ref ? ref.name : ('Test #' + (t + 1)),
+            status: status,
+            detail: 'Decoded from compact QR (D2)'
+          });
+        }
+        return {
+          ts: '',
+          ua: 'Decoded from Compact QR',
+          vp: count + ' tests',
+          compact: true,
+          results: results
         };
       }
 
       function parsePayloadInput(input) {
         var s = (input || '').replace(/^\s+|\s+$/g, '');
         if (!s) return null;
+        var hash2Idx = s.indexOf('#diag2=');
+        if (hash2Idx !== -1) s = s.slice(hash2Idx + 7);
+        else if (s.indexOf('diag2=') === 0) s = s.slice(6);
+        if (s.indexOf('D2:') === 0) return decodeCompactBits(s);
         var hashIdx = s.indexOf('#diag=');
         if (hashIdx !== -1) s = s.slice(hashIdx + 6);
         else if (s.indexOf('diag=') === 0) s = s.slice(5);
@@ -1867,53 +2012,65 @@
          QR Code Rendering & Multi-Chunking
          ===================================================================== */
       function renderShareModal(initialTab) {
-        var sourceReport = activeExternalReport || buildReportObject(el('chkCompactQr').checked);
         var compact = el('chkCompactQr').checked;
         var urlMode = el('chkQrUrlMode').checked;
-
-        var reportForPayload = activeExternalReport ? buildReportObject(compact) : sourceReport;
-        var jsonStr = JSON.stringify(reportForPayload);
-        var b64 = toBase64Url(jsonStr);
         var baseUrl = getBaseViewerUrl();
-        var fullHashUrl = baseUrl + '#diag=' + b64;
+
+        var qrPayload = '';
+        var displayPayload = '';
+        var fullHashUrl = '';
+
+        if (compact && !activeExternalReport) {
+          var d2 = encodeCompactBits(allResults);
+          displayPayload = d2;
+          fullHashUrl = baseUrl + '#diag2=' + d2;
+          qrPayload = urlMode ? fullHashUrl : d2;
+        } else {
+          var reportForPayload = activeExternalReport || buildReportObject(compact);
+          var jsonStr = JSON.stringify(reportForPayload);
+          var b64 = toBase64Url(jsonStr);
+          displayPayload = b64;
+          fullHashUrl = baseUrl + '#diag=' + b64;
+          qrPayload = urlMode ? fullHashUrl : b64;
+        }
 
         el('shareUrlBox').value = fullHashUrl;
-        el('payloadBox').value = b64;
+        el('payloadBox').value = displayPayload;
 
-        // Build QR chunks
         var stage = el('qrStage');
         var warnEl = el('qrWarning');
         var byteInfo = el('qrByteInfo');
 
-        var prefix = urlMode ? (baseUrl + '#diag=') : '';
+        var prefix = urlMode ? (baseUrl + (compact ? '#diag2=' : '#diag=')) : '';
+        var bodyData = urlMode ? displayPayload : qrPayload;
         var maxChunkData = Math.max(24, QR.maxBytes - prefix.length - 12);
 
         var chunks = [];
-        if (b64.length <= maxChunkData) {
-          chunks.push(prefix + b64);
+        if (bodyData.length <= maxChunkData) {
+          chunks.push(prefix + bodyData);
         } else {
-          var totalParts = Math.ceil(b64.length / maxChunkData);
-          if (totalParts > 6) totalParts = 6; // cap visual cards for readability
-          var step = Math.ceil(b64.length / totalParts);
+          var totalParts = Math.ceil(bodyData.length / maxChunkData);
+          if (totalParts > 6) totalParts = 6;
+          var step = Math.ceil(bodyData.length / totalParts);
           for (var i = 0; i < totalParts; i++) {
-            var part = b64.slice(i * step, (i + 1) * step);
+            var part = bodyData.slice(i * step, (i + 1) * step);
             var tag = 'P' + (i + 1) + '/' + totalParts + ':';
-            chunks.push(urlMode ? (baseUrl + '#diag=' + tag + part) : (tag + part));
+            chunks.push(urlMode ? (prefix + tag + part) : (tag + part));
           }
         }
 
-        byteInfo.textContent = 'Payload: ' + b64.length + ' b64 chars | Chunks: ' + chunks.length;
+        byteInfo.textContent = 'Payload: ' + bodyData.length + ' chars | Chunks: ' + chunks.length;
 
         var html = '';
         var rendered = 0;
         for (var c = 0; c < chunks.length; c++) {
           var qr = QR.encode(chunks[c]);
           if (!qr) {
-            html += '<div class="qr-card"><div class="qr-card-title">Part ' + (c + 1) + ' (Too Large)</div><div class="qr-meta">Enable "Compact Summary Only" or use Share Link / Copy tab.</div></div>';
+            html += '<div class="qr-card"><div class="qr-card-title">Part ' + (c + 1) + ' (Too Large)</div><div class="qr-meta">Turn off "Include Full URL" for the tiniest single QR code.</div></div>';
             continue;
           }
           rendered++;
-          var modSize = qr.size > 45 ? 3 : 4;
+          var modSize = qr.size > 45 ? 3 : 5;
           html +=
             '<div class="qr-card">' +
               '<div class="qr-card-title">QR Code ' + (c + 1) + ' of ' + chunks.length + ' (v' + qr.version + ')</div>' +
@@ -1924,11 +2081,11 @@
         stage.innerHTML = html;
 
         if (chunks.length > 1) {
-          warnEl.textContent = 'Report split into ' + chunks.length + ' QR codes for phone camera scannability. Toggle "Compact Summary Only" for a single QR when possible.';
+          warnEl.textContent = 'Split into ' + chunks.length + ' QR codes. Keep "Ultra-Compact Bit-Packed QR" on and "Include Full URL" off for a single tiny QR.';
         } else if (rendered === 0) {
-          warnEl.textContent = 'Payload exceeds QR capacity even with chunking. Use the Share Link & Copy tab.';
+          warnEl.textContent = 'Payload exceeds QR capacity. Use the Share Link & Copy tab.';
         } else {
-          warnEl.textContent = 'Single scannable QR code generated.';
+          warnEl.textContent = 'Single scannable QR code generated! Scan with your phone, copy the D2:... text, and paste it into the "External Viewer" tab on any device.';
         }
 
         if (initialTab) {
@@ -2043,7 +2200,7 @@
 
       function checkHashViewer() {
         var h = location.hash || '';
-        if (h.indexOf('#diag=') === 0) {
+        if (h.indexOf('#diag2=') === 0 || h.indexOf('#diag=') === 0) {
           var parsed = parsePayloadInput(h);
           if (parsed) {
             renderExternalViewer(parsed, 'main');

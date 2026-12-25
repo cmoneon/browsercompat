@@ -1636,16 +1636,20 @@
           for (var fb = 0; fb < 10; fb++) fRem = (fRem << 1) ^ ((fRem >> 9) ? 0x537 : 0);
           var fmtBits = ((fmt << 10) | fRem) ^ 0x5412;
 
+          // ISO/IEC 18004 format info placement:
+          // Vertical strip (col 8): bit 0 at row (size-1) .. bit 6 at (size-7), bit 7 at 8, bit 8 at 7, bits 9..14 at 5..0
+          // Horizontal strip (row 8): bit 0 at col 0 .. bit 5 at col 5, bit 6 at col 7, bit 7 at col 8, bits 8..14 at (size-8)..(size-1)
           for (var i2 = 0; i2 < 15; i2++) {
             var fBit = ((fmtBits >> i2) & 1) === 1;
-            if (i2 < 6) mat[8][i2] = fBit;
-            else if (i2 === 6) mat[8][7] = fBit;
-            else if (i2 === 7) mat[8][8] = fBit;
-            else if (i2 === 8) mat[7][8] = fBit;
-            else mat[14 - i2][8] = fBit;
+            // Vertical copy (top-left down to bottom-left)
+            if (i2 < 6) mat[i2][8] = fBit;
+            else if (i2 < 8) mat[i2 + 1][8] = fBit;
+            else mat[size - 15 + i2][8] = fBit;
 
-            if (i2 < 8) mat[size - 1 - i2][8] = fBit;
-            else mat[8][size - 15 + i2] = fBit;
+            // Horizontal copy (top-left across to top-right)
+            if (i2 < 8) mat[8][size - 1 - i2] = fBit;
+            else if (i2 < 9) mat[8][15 - i2] = fBit;
+            else mat[8][14 - i2] = fBit;
           }
 
           return { version: version, size: size, matrix: mat };

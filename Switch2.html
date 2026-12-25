@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Browser Keep-Alive Lab</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-alt: #273549;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #334155;
+      --accent: #3b82f6;
+      --accent-hover: #60a5fa;
+      --ok: #10b981;
+      --warn: #f59e0b;
+      --radius: 12px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    html.light-theme {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-alt: #eef1f6;
+      --text: #1a202c;
+      --muted: #5a6679;
+      --border: #d8dee8;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .topbar-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #fff;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .btn {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 8px;
+    }
+
+    .btn:hover { opacity: 0.92; }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .btn-sm {
+      font-size: 12px;
+      padding: 5px 10px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .timer-hero {
+      text-align: center;
+      padding: 24px 16px;
+    }
+
+    .timer-value {
+      font-family: var(--font-mono);
+      font-size: 56px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      color: var(--accent);
+      line-height: 1.1;
+      margin-bottom: 6px;
+    }
+
+    .timer-sub {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .stats-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .stat-pill {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 12.5px;
+      font-family: var(--font-mono);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 12px;
+    }
+
+    .signal-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .signal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .signal-desc {
+      margin: 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .signal-meta {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ok);
+    }
+
+    .switch-label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .switch-label input {
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+    }
+
+    .log-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+
+    .log-list li {
+      padding: 6px 8px;
+      border-bottom: 1px dashed var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .log-list li:last-child { border-bottom: none; }
+
+    .mono { font-family: var(--font-mono); }
+
+    .pulse-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--ok);
+      margin-right: 4px;
+    }
+
+    .footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      padding: 16px 0 32px;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <h1 class="brand">
+        <span>Keep-Alive Lab</span>
+        <span class="badge">Session Tester</span>
+      </h1>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;">
+        <button type="button" class="btn btn-primary btn-sm" id="btnToggleAll">Enable All Signals</button>
+        <button type="button" class="btn btn-sm" id="btnTheme">Theme</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Main Timer -->
+    <section class="card timer-hero" aria-label="Session Timer">
+      <div class="timer-value" id="timerDisplay">00:00</div>
+      <div class="timer-sub">
+        Current session elapsed time &bull; Automatically saved to <span class="mono">localStorage</span> every second
+      </div>
+      <div class="stats-row">
+        <div class="stat-pill">Last session: <strong id="lastDuration">none</strong></div>
+        <div class="stat-pill">Best session: <strong id="bestDuration">none</strong></div>
+        <div class="stat-pill">Active signals: <strong id="activeCount">0</strong>/6</div>
+        <div class="stat-pill">Total ticks: <strong id="totalTicks">0</strong></div>
+      </div>
+    </section>
+
+    <!-- Signal Toggles -->
+    <section class="card" aria-label="Activity Signals">
+      <h2 style="margin:0 0 12px 0;font-size:16px;">Browser Activity Signals</h2>
+      <div class="grid">
+        <div class="signal-card">
+          <div class="signal-head">
+            <span>rAF Render Loop</span>
+            <label class="switch-label"><input type="checkbox" id="chkRaf"> On</label>
+          </div>
+          <p class="signal-desc">Runs a continuous <span class="mono">requestAnimationFrame</span> loop to keep the frame compositor active.</p>
+          <div class="signal-meta" id="metaRaf">Idle</div>
+        </div>
+
+        <div class="signal-card">
+          <div class="signal-head">
+            <span>Fetch Ping (15s)</span>
+            <label class="switch-label"><input type="checkbox" id="chkFetch"> On</label>
+          </div>
+          <p class="signal-desc">Sends a tiny cache-busted <span class="mono">HEAD</span> request every 15 seconds to reset network idle timers.</p>
+          <div class="signal-meta" id="metaFetch">Idle</div>
+        </div>
+
+        <div class="signal-card">
+          <div class="signal-head">
+            <span>Web Worker Tick</span>
+            <label class="switch-label"><input type="checkbox" id="chkWorker"> On</label>
+          </div>
+          <p class="signal-desc">Runs a background Worker thread that posts a heartbeat every 3 seconds.</p>
+          <div class="signal-meta" id="metaWorker">Idle</div>
+        </div>
+
+        <div class="signal-card">
+          <div class="signal-head">
+            <span>Canvas 2D Pulse</span>
+            <label class="switch-label"><input type="checkbox" id="chkCanvas"> On</label>
+          </div>
+          <p class="signal-desc">Alternates a tiny pixel color every second to trigger lightweight 2D paint updates.</p>
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <span class="signal-meta" id="metaCanvas">Idle</span>
+            <canvas id="pulseCanvas" width="16" height="16" style="border-radius:4px;border:1px solid var(--border);"></canvas>
+          </div>
+        </div>
+
+        <div class="signal-card">
+          <div class="signal-head">
+            <span>DOM Mutation Tick</span>
+            <label class="switch-label"><input type="checkbox" id="chkDom"> On</label>
+          </div>
+          <p class="signal-desc">Updates a hidden attribute and subtle indicator every 2 seconds to keep the DOM active.</p>
+          <div class="signal-meta" id="metaDom">Idle</div>
+        </div>
+
+        <div class="signal-card">
+          <div class="signal-head">
+            <span>Document Title Pulse</span>
+            <label class="switch-label"><input type="checkbox" id="chkTitle"> On</label>
+          </div>
+          <p class="signal-desc">Cycles the browser tab/applet title every 5 seconds with the current elapsed timestamp.</p>
+          <div class="signal-meta" id="metaTitle">Idle</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Session History -->
+    <section class="card" aria-label="Session History">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
+        <h2 style="margin:0;font-size:16px;">Saved Session History</h2>
+        <button type="button" class="btn btn-sm" id="btnClearHistory">Clear History</button>
+      </div>
+      <p class="signal-desc" style="margin-bottom:10px;">
+        If the Switch 2 browser closes this page, reopen it to see how long the previous session lasted and which signals were enabled.
+      </p>
+      <ul class="log-list" id="historyList">
+        <li>No previous sessions recorded yet.</li>
+      </ul>
+    </section>
+
+    <footer class="footer">
+      Zero external dependencies &bull; Safe, web-standard activity signals &bull; ES5-compatible core
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var startMs = Date.now();
+      var totalTicks = 0;
+      var rafId = null;
+      var rafFrames = 0;
+      var fetchTimer = null;
+      var fetchCount = 0;
+      var worker = null;
+      var workerCount = 0;
+      var canvasTimer = null;
+      var canvasToggle = 0;
+      var domTimer = null;
+      var domCount = 0;
+      var titleTimer = null;
+      var baseTitle = 'Browser Keep-Alive Lab';
+      var sessionId = 's_' + startMs;
+
+      function el(id) {
+        return document.getElementById(id);
+      }
+
+      function fmtTime(sec) {
+        var m = Math.floor(sec / 60);
+        var s = sec % 60;
+        return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+      }
+
+      function getStorage(key) {
+        try { return window.localStorage ? localStorage.getItem(key) : null; } catch (e) { return null; }
+      }
+
+      function setStorage(key, val) {
+        try { if (window.localStorage) localStorage.setItem(key, val); } catch (e) {}
+      }
+
+      function getActiveLabels() {
+        var list = [];
+        if (el('chkRaf').checked) list.push('rAF');
+        if (el('chkFetch').checked) list.push('Fetch');
+        if (el('chkWorker').checked) list.push('Worker');
+        if (el('chkCanvas').checked) list.push('Canvas');
+        if (el('chkDom').checked) list.push('DOM');
+        if (el('chkTitle').checked) list.push('Title');
+        return list;
+      }
+
+      function loadHistory() {
+        var raw = getStorage('kalab_history');
+        if (!raw) return [];
+        try {
+          var arr = JSON.parse(raw);
+          return arr && arr.length ? arr : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function saveSessionSnapshot(elapsedSec) {
+        var hist = loadHistory();
+        var active = getActiveLabels();
+        var entry = {
+          id: sessionId,
+          sec: elapsedSec,
+          dur: fmtTime(elapsedSec),
+          signals: active.length ? active.join(', ') : 'None',
+          at: new Date().toLocaleTimeString ? new Date().toLocaleTimeString() : String(elapsedSec) + 's'
+        };
+        if (hist.length && hist[0].id === sessionId) {
+          hist[0] = entry;
+        } else {
+          hist.unshift(entry);
+        }
+        if (hist.length > 12) hist = hist.slice(0, 12);
+        setStorage('kalab_history', JSON.stringify(hist));
+
+        var best = parseInt(getStorage('kalab_best_sec') || '0', 10);
+        if (elapsedSec > best) {
+          best = elapsedSec;
+          setStorage('kalab_best_sec', String(best));
+        }
+        el('bestDuration').textContent = fmtTime(best);
+      }
+
+      function renderHistory() {
+        var hist = loadHistory();
+        var ul = el('historyList');
+        if (!hist.length) {
+          ul.innerHTML = '<li>No previous sessions recorded yet.</li>';
+          el('lastDuration').textContent = 'none';
+          return;
+        }
+        var lastPrev = (hist.length > 1 && hist[0].id === sessionId) ? hist[1] : (hist[0].id !== sessionId ? hist[0] : null);
+        if (lastPrev) {
+          el('lastDuration').textContent = lastPrev.dur;
+        }
+        var best = parseInt(getStorage('kalab_best_sec') || '0', 10);
+        if (best > 0) {
+          el('bestDuration').textContent = fmtTime(best);
+        }
+
+        var html = '';
+        for (var i = 0; i < hist.length; i++) {
+          var h = hist[i];
+          var tag = (h.id === sessionId) ? ' (current)' : '';
+          html += '<li><span><strong>' + h.dur + '</strong>' + tag + ' &bull; Signals: ' + h.signals + '</span><span>' + h.at + '</span></li>';
+        }
+        ul.innerHTML = html;
+      }
+
+      function bumpTicks() {
+        totalTicks++;
+        el('totalTicks').textContent = String(totalTicks);
+      }
+
+      function updateActiveCount() {
+        var active = getActiveLabels();
+        el('activeCount').textContent = String(active.length);
+        el('btnToggleAll').textContent = (active.length === 6) ? 'Disable All Signals' : 'Enable All Signals';
+      }
+
+      function updateRaf() {
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+        if (el('chkRaf').checked && window.requestAnimationFrame) {
+          var loop = function () {
+            if (!el('chkRaf').checked) { rafId = null; return; }
+            rafFrames++;
+            if (rafFrames % 60 === 0) {
+              bumpTicks();
+              el('metaRaf').textContent = 'Running (' + rafFrames + ' frames)';
+            }
+            rafId = requestAnimationFrame(loop);
+          };
+          el('metaRaf').textContent = 'Running...';
+          rafId = requestAnimationFrame(loop);
+        } else {
+          el('metaRaf').textContent = 'Idle';
+        }
+        updateActiveCount();
+      }
+
+      function doFetchPing() {
+        var href = (window.location.href || '').split('#')[0];
+        var url = href + (href.indexOf('?') === -1 ? '?' : '&') + '_ka=' + Date.now();
+        var done = function () {
+          fetchCount++;
+          bumpTicks();
+          el('metaFetch').textContent = 'Ping #' + fetchCount + ' sent';
+        };
+        try {
+          if (window.fetch) {
+            fetch(url, { method: 'HEAD', cache: 'no-store' }).then(done, done);
+          } else {
+            var xhr = new XMLHttpRequest();
+            xhr.open('HEAD', url, true);
+            xhr.onreadystatechange = function () { if (xhr.readyState === 4) done(); };
+            xhr.send();
+          }
+        } catch (e) {
+          done();
+        }
+      }
+
+      function updateFetch() {
+        if (fetchTimer) { clearInterval(fetchTimer); fetchTimer = null; }
+        if (el('chkFetch').checked) {
+          doFetchPing();
+          fetchTimer = setInterval(doFetchPing, 15000);
+        } else {
+          el('metaFetch').textContent = 'Idle';
+        }
+        updateActiveCount();
+      }
+
+      function updateWorker() {
+        if (worker) {
+          try { worker.terminate(); } catch (e) {}
+          worker = null;
+        }
+        if (el('chkWorker').checked && typeof window.Worker === 'function' && window.Blob && window.URL) {
+          try {
+            var blob = new Blob(['setInterval(function(){ postMessage(Date.now()); }, 3000);'], { type: 'application/javascript' });
+            worker = new Worker(URL.createObjectURL(blob));
+            worker.onmessage = function () {
+              workerCount++;
+              bumpTicks();
+              el('metaWorker').textContent = 'Tick #' + workerCount;
+            };
+            el('metaWorker').textContent = 'Running...';
+          } catch (e) {
+            el('metaWorker').textContent = 'Unavailable';
+          }
+        } else {
+          el('metaWorker').textContent = 'Idle';
+        }
+        updateActiveCount();
+      }
+
+      function updateCanvas() {
+        if (canvasTimer) { clearInterval(canvasTimer); canvasTimer = null; }
+        var c = el('pulseCanvas');
+        var ctx = (c && c.getContext) ? c.getContext('2d') : null;
+        if (el('chkCanvas').checked && ctx) {
+          canvasTimer = setInterval(function () {
+            canvasToggle ^= 1;
+            ctx.fillStyle = canvasToggle ? '#3b82f6' : '#10b981';
+            ctx.fillRect(0, 0, 16, 16);
+            bumpTicks();
+            el('metaCanvas').textContent = canvasToggle ? 'Pulse A' : 'Pulse B';
+          }, 1000);
+        } else {
+          el('metaCanvas').textContent = 'Idle';
+        }
+        updateActiveCount();
+      }
+
+      function updateDom() {
+        if (domTimer) { clearInterval(domTimer); domTimer = null; }
+        if (el('chkDom').checked) {
+          domTimer = setInterval(function () {
+            domCount++;
+            document.body.setAttribute('data-ka-tick', String(domCount));
+            bumpTicks();
+            el('metaDom').textContent = 'Mutation #' + domCount;
+          }, 2000);
+        } else {
+          el('metaDom').textContent = 'Idle';
+        }
+        updateActiveCount();
+      }
+
+      function updateTitle() {
+        if (titleTimer) { clearInterval(titleTimer); titleTimer = null; }
+        if (el('chkTitle').checked) {
+          titleTimer = setInterval(function () {
+            var sec = Math.floor((Date.now() - startMs) / 1000);
+            document.title = '[' + fmtTime(sec) + '] ' + baseTitle;
+            bumpTicks();
+            el('metaTitle').textContent = 'Updated @ ' + fmtTime(sec);
+          }, 5000);
+        } else {
+          document.title = baseTitle;
+          el('metaTitle').textContent = 'Idle';
+        }
+        updateActiveCount();
+      }
+
+      function setAllSignals(on) {
+        el('chkRaf').checked = on;
+        el('chkFetch').checked = on;
+        el('chkWorker').checked = on;
+        el('chkCanvas').checked = on;
+        el('chkDom').checked = on;
+        el('chkTitle').checked = on;
+        updateRaf();
+        updateFetch();
+        updateWorker();
+        updateCanvas();
+        updateDom();
+        updateTitle();
+      }
+
+      function initTheme() {
+        var saved = getStorage('kalab_theme');
+        if (saved === 'light') {
+          document.documentElement.className = 'light-theme';
+        }
+      }
+
+      el('btnTheme').onclick = function () {
+        var isLight = document.documentElement.className.indexOf('light-theme') !== -1;
+        document.documentElement.className = isLight ? '' : 'light-theme';
+        setStorage('kalab_theme', isLight ? 'dark' : 'light');
+      };
+
+      el('btnToggleAll').onclick = function () {
+        var allOn = (getActiveLabels().length === 6);
+        setAllSignals(!allOn);
+      };
+
+      el('btnClearHistory').onclick = function () {
+        setStorage('kalab_history', '[]');
+        setStorage('kalab_best_sec', '0');
+        el('bestDuration').textContent = 'none';
+        renderHistory();
+      };
+
+      el('chkRaf').onchange = updateRaf;
+      el('chkFetch').onchange = updateFetch;
+      el('chkWorker').onchange = updateWorker;
+      el('chkCanvas').onchange = updateCanvas;
+      el('chkDom').onchange = updateDom;
+      el('chkTitle').onchange = updateTitle;
+
+      initTheme();
+      renderHistory();
+      setInterval(function () {
+        var elapsedSec = Math.floor((Date.now() - startMs) / 1000);
+        el('timerDisplay').textContent = fmtTime(elapsedSec);
+        saveSessionSnapshot(elapsedSec);
+        renderHistory();
+      }, 1000);
+    })();
+  </script>
+</body>
+</html>

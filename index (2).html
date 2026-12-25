@@ -1,0 +1,2062 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Browser Compatibility &amp; Feature Diagnostic Suite</title>
+  <style>
+    /* Safe CSS fallbacks for older browsers */
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-alt: #eef1f6;
+      --text: #1a202c;
+      --text-muted: #5a6679;
+      --border: #d8dee8;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --pass-bg: #e6f7ed;
+      --pass-text: #0f6e3a;
+      --pass-border: #86d9a8;
+      --warn-bg: #fef7e0;
+      --warn-text: #8f5c00;
+      --warn-border: #f5c962;
+      --fail-bg: #fdecec;
+      --fail-text: #a31f1f;
+      --fail-border: #f09c9c;
+      --shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+      --radius: 10px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    html.dark-theme {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-alt: #273549;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #334155;
+      --accent: #3b82f6;
+      --accent-hover: #60a5fa;
+      --pass-bg: rgba(16, 185, 129, 0.16);
+      --pass-text: #6ee7b7;
+      --pass-border: rgba(16, 185, 129, 0.4);
+      --warn-bg: rgba(245, 158, 11, 0.16);
+      --warn-text: #fcd34d;
+      --warn-border: rgba(245, 158, 11, 0.4);
+      --fail-bg: rgba(239, 68, 68, 0.16);
+      --fail-text: #fca5a5;
+      --fail-border: rgba(239, 68, 68, 0.4);
+      --shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #f4f6f9;
+      background-color: var(--bg);
+      color: #1a202c;
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    /* Header */
+    .topbar {
+      background-color: #ffffff;
+      background-color: var(--surface);
+      border-bottom: 1px solid #d8dee8;
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+      box-shadow: var(--shadow);
+    }
+
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      font-size: 18px;
+      font-weight: 700;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-badge {
+      display: inline-block;
+      background: #2563eb;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+    }
+
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-block;
+      cursor: pointer;
+      border: 1px solid #d8dee8;
+      border: 1px solid var(--border);
+      background-color: #ffffff;
+      background-color: var(--surface);
+      color: #1a202c;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 8px;
+      text-decoration: none;
+      line-height: 1.2;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn:hover {
+      background-color: #eef1f6;
+      background-color: var(--surface-alt);
+    }
+
+    .btn-primary {
+      background-color: #2563eb;
+      background-color: var(--accent);
+      border-color: #2563eb;
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background-color: #1d4ed8;
+      background-color: var(--accent-hover);
+    }
+
+    .btn-sm {
+      font-size: 12px;
+      padding: 5px 10px;
+      border-radius: 6px;
+    }
+
+    /* Hero Summary */
+    .hero {
+      background-color: #ffffff;
+      background-color: var(--surface);
+      border: 1px solid #d8dee8;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+      box-shadow: var(--shadow);
+    }
+
+    .hero-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .hero-col {
+      flex: 1 1 280px;
+      min-width: 0;
+    }
+
+    .hero-score-box {
+      flex: 0 0 260px;
+      background-color: #eef1f6;
+      background-color: var(--surface-alt);
+      border: 1px solid #d8dee8;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      text-align: center;
+    }
+
+    @media (max-width: 640px) {
+      .hero-score-box {
+        flex: 1 1 100%;
+      }
+    }
+
+    .score-num {
+      font-size: 42px;
+      font-weight: 800;
+      line-height: 1.05;
+      color: #2563eb;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .score-label {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: #5a6679;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background-color: #d8dee8;
+      background-color: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background-color: #2563eb;
+      background-color: var(--accent);
+      border-radius: 999px;
+      transition: width 0.4s ease;
+    }
+
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .stat-pill {
+      flex: 1;
+      padding: 4px 6px;
+      border-radius: 6px;
+    }
+
+    .stat-pass { background: #e6f7ed; background: var(--pass-bg); color: #0f6e3a; color: var(--pass-text); }
+    .stat-warn { background: #fef7e0; background: var(--warn-bg); color: #8f5c00; color: var(--warn-text); }
+    .stat-fail { background: #fdecec; background: var(--fail-bg); color: #a31f1f; color: var(--fail-text); }
+
+    .meta-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #5a6679;
+      color: var(--text-muted);
+      margin: 0 0 8px 0;
+    }
+
+    .meta-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      font-size: 13px;
+    }
+
+    .meta-list li {
+      padding: 3px 0;
+      border-bottom: 1px dashed #d8dee8;
+      border-bottom: 1px dashed var(--border);
+      word-break: break-word;
+    }
+
+    .meta-list li:last-child {
+      border-bottom: none;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+
+    /* Controls Bar */
+    .controls {
+      background-color: #ffffff;
+      background-color: var(--surface);
+      border: 1px solid #d8dee8;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .pill {
+      cursor: pointer;
+      border: 1px solid #d8dee8;
+      border: 1px solid var(--border);
+      background-color: transparent;
+      color: #1a202c;
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+    }
+
+    .pill.active {
+      background-color: #2563eb;
+      background-color: var(--accent);
+      border-color: #2563eb;
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .search-input {
+      width: 100%;
+      max-width: 280px;
+      padding: 7px 12px;
+      border: 1px solid #d8dee8;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background-color: #eef1f6;
+      background-color: var(--surface-alt);
+      color: #1a202c;
+      color: var(--text);
+      font-size: 13px;
+      font-family: inherit;
+    }
+
+    /* Category Quick Nav */
+    .cat-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 18px;
+    }
+
+    .cat-link {
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none;
+      color: #1a202c;
+      color: var(--text);
+      background-color: #ffffff;
+      background-color: var(--surface);
+      border: 1px solid #d8dee8;
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 8px;
+    }
+
+    .cat-link:hover {
+      border-color: #2563eb;
+      border-color: var(--accent);
+      color: #2563eb;
+      color: var(--accent);
+    }
+
+    /* Category Sections */
+    .cat-section {
+      margin-bottom: 24px;
+    }
+
+    .cat-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 0 0 12px 0;
+      padding-bottom: 6px;
+      border-bottom: 2px solid #d8dee8;
+      border-bottom: 2px solid var(--border);
+    }
+
+    .cat-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .cat-summary {
+      font-size: 12px;
+      font-weight: 700;
+      color: #5a6679;
+      color: var(--text-muted);
+    }
+
+    /* Progressive Grid (inline-block fallback -> flex -> grid) */
+    .cards-grid {
+      font-size: 0;
+    }
+
+    .card-wrap {
+      display: inline-block;
+      vertical-align: top;
+      width: 100%;
+      padding: 6px;
+      font-size: 14px;
+    }
+
+    @media (min-width: 680px) {
+      .card-wrap { width: 50%; }
+    }
+
+    @media (min-width: 1040px) {
+      .card-wrap { width: 33.3333%; }
+    }
+
+    @supports (display: grid) {
+      .cards-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 12px;
+        font-size: inherit;
+      }
+      .card-wrap {
+        width: auto;
+        padding: 0;
+        display: block;
+      }
+    }
+
+    /* Test Card */
+    .card {
+      background-color: #ffffff;
+      background-color: var(--surface);
+      border: 1px solid #d8dee8;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      border-radius: var(--radius);
+      padding: 14px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+      box-shadow: var(--shadow);
+    }
+
+    .card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .card-name {
+      font-size: 14px;
+      font-weight: 700;
+      margin: 0;
+      line-height: 1.3;
+    }
+
+    .badge {
+      display: inline-block;
+      flex-shrink: 0;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    .badge-pass { background: #e6f7ed; background: var(--pass-bg); color: #0f6e3a; color: var(--pass-text); border-color: #86d9a8; border-color: var(--pass-border); }
+    .badge-warn { background: #fef7e0; background: var(--warn-bg); color: #8f5c00; color: var(--warn-text); border-color: #f5c962; border-color: var(--warn-border); }
+    .badge-fail { background: #fdecec; background: var(--fail-bg); color: #a31f1f; color: var(--fail-text); border-color: #f09c9c; border-color: var(--fail-border); }
+
+    .card-desc {
+      font-size: 12.5px;
+      color: #5a6679;
+      color: var(--text-muted);
+      margin: 0 0 8px 0;
+    }
+
+    .card-detail {
+      background-color: #eef1f6;
+      background-color: var(--surface-alt);
+      border-radius: 6px;
+      padding: 7px 9px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      word-break: break-word;
+      margin-bottom: 8px;
+      flex-grow: 1;
+    }
+
+    .demo-toggle {
+      align-self: flex-start;
+      margin-top: 2px;
+    }
+
+    .demo-box {
+      margin-top: 10px;
+      padding: 10px;
+      border: 1px dashed #d8dee8;
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      background-color: #eef1f6;
+      background-color: var(--surface-alt);
+      font-size: 12px;
+      display: none;
+    }
+
+    .demo-box.open {
+      display: block;
+    }
+
+    /* Live CSS Animation Demo */
+    @keyframes diagPulseSpin {
+      0% { transform: rotate(0deg) scale(1); }
+      50% { transform: rotate(180deg) scale(1.12); }
+      100% { transform: rotate(360deg) scale(1); }
+    }
+
+    .css-anim-box {
+      width: 44px;
+      height: 44px;
+      border-radius: 8px;
+      background: #2563eb;
+      background: linear-gradient(135deg, #2563eb, #10b981);
+      animation: diagPulseSpin 2.5s linear infinite;
+      margin: 6px auto;
+    }
+
+    /* Modal / Notice */
+    .notice-bar {
+      display: none;
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      left: 16px;
+      max-width: 420px;
+      margin-left: auto;
+      background: #1e293b;
+      color: #f8fafc;
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+      z-index: 999;
+    }
+
+    .notice-bar.show {
+      display: block;
+    }
+
+    /* Share / External Viewer Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: rgba(15, 23, 42, 0.65);
+      z-index: 200;
+      padding: 16px;
+      overflow-y: auto;
+    }
+
+    .modal-backdrop.open {
+      display: block;
+    }
+
+    .modal-dialog {
+      max-width: 820px;
+      margin: 24px auto;
+      background-color: #ffffff;
+      background-color: var(--surface);
+      color: #1a202c;
+      color: var(--text);
+      border: 1px solid #d8dee8;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+      overflow: hidden;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      border-bottom: 1px solid #d8dee8;
+      border-bottom: 1px solid var(--border);
+      background-color: #eef1f6;
+      background-color: var(--surface-alt);
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .modal-body {
+      padding: 18px;
+    }
+
+    .tab-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid #d8dee8;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+
+    .tab-btn {
+      cursor: pointer;
+      border: 1px solid #d8dee8;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: #1a202c;
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 8px;
+    }
+
+    .tab-btn.active {
+      background-color: #2563eb;
+      background-color: var(--accent);
+      border-color: #2563eb;
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .qr-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding: 10px 12px;
+      background-color: #eef1f6;
+      background-color: var(--surface-alt);
+      border-radius: 8px;
+      font-size: 12.5px;
+    }
+
+    .qr-stage {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 12px 0;
+    }
+
+    .qr-card {
+      background: #ffffff;
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+      max-width: 300px;
+    }
+
+    .qr-card-title {
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .qr-meta {
+      font-size: 11px;
+      color: #475569;
+      margin-top: 8px;
+      word-break: break-all;
+    }
+
+    .payload-textarea {
+      width: 100%;
+      min-height: 120px;
+      padding: 10px;
+      border: 1px solid #d8dee8;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background-color: #eef1f6;
+      background-color: var(--surface-alt);
+      color: #1a202c;
+      color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      resize: vertical;
+      margin-bottom: 10px;
+    }
+
+    .copy-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .ext-viewer-banner {
+      background-color: #eef1f6;
+      background-color: var(--surface-alt);
+      border: 1px solid #d8dee8;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+    }
+
+    .ext-table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid #d8dee8;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    .ext-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+
+    .ext-table th,
+    .ext-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid #d8dee8;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .ext-table th {
+      background-color: #eef1f6;
+      background-color: var(--surface-alt);
+      font-weight: 700;
+    }
+
+    .footer {
+      text-align: center;
+      font-size: 12px;
+      color: #5a6679;
+      color: var(--text-muted);
+      padding: 20px 10px 40px 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <h1 class="brand">
+        <span>Browser Diagnostics</span>
+        <span class="brand-badge">ES5 Core</span>
+      </h1>
+      <div class="topbar-actions">
+        <button type="button" class="btn btn-primary" id="btnRunAll">Run All Tests</button>
+        <button type="button" class="btn" id="btnShareViewer">QR &amp; Share Viewer</button>
+        <button type="button" class="btn" id="btnExport">Export JSON Report</button>
+        <button type="button" class="btn" id="btnTheme">Toggle Theme</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- External Read-Only Report Viewer (shown for #diag= URLs or loaded payloads) -->
+    <section class="hero" id="externalViewerSection" style="display:none;" aria-label="External Diagnostic Report Viewer">
+      <div class="ext-viewer-banner">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;">
+          <div>
+            <h2 class="brand" style="margin-bottom:4px;">
+              <span>External Diagnostic Report Viewer</span>
+              <span class="brand-badge">Read-Only</span>
+            </h2>
+            <div class="card-desc" style="margin:0;" id="extViewerMeta">Loaded from shared payload</div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <button type="button" class="btn btn-sm" id="btnExtOpenModal">QR &amp; Copy Tools</button>
+            <button type="button" class="btn btn-sm btn-primary" id="btnExitExternal">Run Live Tests on This Device</button>
+          </div>
+        </div>
+      </div>
+      <div id="extViewerStats" class="stat-row" style="margin-bottom:14px;"></div>
+      <div id="extViewerFails" style="margin-bottom:14px;"></div>
+      <div class="ext-table-wrap">
+        <table class="ext-table">
+          <thead>
+            <tr>
+              <th>Category</th>
+              <th>Feature</th>
+              <th>Status</th>
+              <th>Details</th>
+            </tr>
+          </thead>
+          <tbody id="extViewerRows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Hero Summary -->
+    <section class="hero" id="liveSummarySection" aria-label="Compatibility Summary">
+      <div class="hero-grid">
+        <div class="hero-score-box">
+          <div class="score-num" id="scoreNum">0%</div>
+          <div class="score-label">Compatibility Score</div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+          <div class="stat-row">
+            <span class="stat-pill stat-pass" id="statPass">Pass: 0</span>
+            <span class="stat-pill stat-warn" id="statWarn">Partial: 0</span>
+            <span class="stat-pill stat-fail" id="statFail">Fail: 0</span>
+          </div>
+        </div>
+        <div class="hero-col">
+          <h2 class="meta-title">Device &amp; Browser Environment</h2>
+          <ul class="meta-list" id="envList">
+            <li>Loading environment details...</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="controls" aria-label="Filter and Search Controls">
+      <div class="filter-pills" id="filterPills">
+        <button type="button" class="pill active" data-filter="all">All</button>
+        <button type="button" class="pill" data-filter="pass">Pass</button>
+        <button type="button" class="pill" data-filter="warn">Partial</button>
+        <button type="button" class="pill" data-filter="fail">Fail</button>
+      </div>
+      <input type="search" class="search-input" id="searchInput" placeholder="Search tests by name or detail..." aria-label="Search tests">
+    </section>
+
+    <!-- Category Quick Nav -->
+    <nav class="cat-nav" id="catNav" aria-label="Category Jump Links"></nav>
+
+    <!-- Results Container -->
+    <div id="resultsContainer"></div>
+
+    <footer class="footer">
+      Zero external dependencies &bull; Progressive Enhancement ES5 Runner &bull; Safe <span class="mono">try/catch</span> Feature Detection
+    </footer>
+  </main>
+
+  <div id="noticeBar" class="notice-bar" role="status" aria-live="polite"></div>
+
+  <!-- Share / QR / External Viewer Modal -->
+  <div id="shareModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="shareModalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 class="modal-title" id="shareModalTitle">QR Code, Share Link &amp; External Viewer</h2>
+        <button type="button" class="btn btn-sm" id="btnCloseModal">Close</button>
+      </div>
+      <div class="modal-body">
+        <div class="tab-bar" id="modalTabs">
+          <button type="button" class="tab-btn active" data-tab="qr">QR Code &amp; Chunks</button>
+          <button type="button" class="tab-btn" data-tab="share">Share Link &amp; Copy</button>
+          <button type="button" class="tab-btn" data-tab="viewer">External Viewer / Paste Payload</button>
+        </div>
+
+        <!-- Tab 1: QR Code -->
+        <div class="tab-panel active" id="tab-qr">
+          <div class="qr-controls">
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-weight:600;">
+              <input type="checkbox" id="chkCompactQr" checked>
+              Partial &amp; Failed Only (recommended for QR)
+            </label>
+            <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-weight:600;">
+              <input type="checkbox" id="chkQrUrlMode" checked>
+              Encode Full #diag= URL (off = compact text)
+            </label>
+            <span class="mono" id="qrByteInfo">Payload: 0 bytes</span>
+          </div>
+          <div id="qrWarning" class="card-desc" style="margin-bottom:8px;"></div>
+          <div class="qr-stage" id="qrStage"></div>
+        </div>
+
+        <!-- Tab 2: Share Link & Copy -->
+        <div class="tab-panel" id="tab-share">
+          <p class="card-desc">Shareable hash-fragment URL (opens directly in External Viewer mode without downloading files):</p>
+          <textarea class="payload-textarea" id="shareUrlBox" readonly></textarea>
+          <div class="copy-actions">
+            <button type="button" class="btn btn-sm btn-primary" id="btnCopyUrl">Copy Share URL</button>
+            <button type="button" class="btn btn-sm" id="btnOpenPopup">Open Print / Pop-up Viewer</button>
+            <button type="button" class="btn btn-sm" id="btnCopySummary">Copy Plain-Text Summary</button>
+            <button type="button" class="btn btn-sm" id="btnCopyMarkdown">Copy Markdown Report</button>
+            <button type="button" class="btn btn-sm" id="btnCopyJson">Copy JSON</button>
+          </div>
+          <p class="card-desc">Compact base64url payload string:</p>
+          <textarea class="payload-textarea" id="payloadBox" readonly style="min-height:80px;"></textarea>
+        </div>
+
+        <!-- Tab 3: External Viewer / Paste Payload -->
+        <div class="tab-panel" id="tab-viewer">
+          <p class="card-desc">Paste a <code>#diag=...</code> URL, raw payload, compact summary text, or JSON report from another device to inspect it here:</p>
+          <textarea class="payload-textarea" id="pastePayloadBox" placeholder="Paste #diag=... URL, base64url payload, or JSON report..."></textarea>
+          <div class="copy-actions">
+            <button type="button" class="btn btn-sm btn-primary" id="btnLoadPasted">Render in External Viewer</button>
+            <button type="button" class="btn btn-sm" id="btnClearPasted">Clear</button>
+          </div>
+          <div id="pastePreviewBox"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var allResults = [];
+      var activeFilter = 'all';
+      var activeSearch = '';
+      var noticeTimer = null;
+      var activeExternalReport = null;
+
+      /* =====================================================================
+         Core DOM, Theme, Notice & Diagnostic Helper Functions
+         ===================================================================== */
+      function el(id) {
+        return document.getElementById(id);
+      }
+
+      function escapeHtml(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function showNotice(msg) {
+        var bar = el('noticeBar');
+        if (!bar) return;
+        bar.textContent = msg;
+        bar.className = 'notice-bar show';
+        if (noticeTimer) clearTimeout(noticeTimer);
+        noticeTimer = setTimeout(function () {
+          bar.className = 'notice-bar';
+        }, 3200);
+      }
+
+      function initTheme() {
+        try {
+          var saved = window.localStorage ? localStorage.getItem('diag-theme') : null;
+          if (saved === 'dark') {
+            document.documentElement.className = 'dark-theme';
+          } else if (saved === 'light') {
+            document.documentElement.className = '';
+          } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.className = 'dark-theme';
+          }
+        } catch (e) {}
+      }
+
+      function toggleTheme() {
+        var html = document.documentElement;
+        var isDark = html.className.indexOf('dark-theme') !== -1;
+        html.className = isDark ? '' : 'dark-theme';
+        try {
+          if (window.localStorage) {
+            localStorage.setItem('diag-theme', isDark ? 'light' : 'dark');
+          }
+        } catch (e) {}
+      }
+
+      function updateEnvironment() {
+        var list = el('envList');
+        if (!list) return;
+        var w = window.innerWidth || document.documentElement.clientWidth || 0;
+        var h = window.innerHeight || document.documentElement.clientHeight || 0;
+        var dpr = window.devicePixelRatio || 1;
+        var ua = navigator.userAgent || 'Unknown';
+        var online = (typeof navigator.onLine === 'boolean') ? (navigator.onLine ? 'Online' : 'Offline') : 'Unknown';
+        var lang = navigator.language || navigator.userLanguage || 'Unknown';
+        var items = [
+          '<strong>Viewport:</strong> <span class="mono">' + w + 'x' + h + ' @ ' + dpr + 'x DPR</span>',
+          '<strong>Screen:</strong> <span class="mono">' + (screen.width || 0) + 'x' + (screen.height || 0) + '</span>',
+          '<strong>Network:</strong> ' + escapeHtml(online) + ' &bull; <strong>Lang:</strong> ' + escapeHtml(lang),
+          '<strong>User-Agent:</strong> <span class="mono">' + escapeHtml(ua) + '</span>'
+        ];
+        list.innerHTML = '<li>' + items.join('</li><li>') + '</li>';
+      }
+
+      function cssSupports(prop, val) {
+        try {
+          if (window.CSS && window.CSS.supports) {
+            return window.CSS.supports(prop, val);
+          }
+          var div = document.createElement('div');
+          div.style[prop] = val;
+          return div.style[prop] !== '';
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function testJsSyntax(code) {
+        try {
+          new Function(code);
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function addResult(category, name, status, desc, detail) {
+        allResults.push({
+          category: category,
+          name: name,
+          status: status,
+          desc: desc,
+          detail: detail
+        });
+      }
+
+      function runAllTests() {
+        allResults = [];
+        updateEnvironment();
+
+        // 1. JavaScript & ES Features
+        var catJs = '1. JavaScript & Language';
+        addResult(catJs, 'JSON.parse / stringify', (window.JSON && JSON.parse && JSON.stringify) ? 'pass' : 'fail', 'Native JSON serialization support.', (window.JSON ? 'Available' : 'Missing'));
+        addResult(catJs, 'Promise', (typeof window.Promise === 'function') ? 'pass' : 'fail', 'Asynchronous Promise constructor.', (typeof window.Promise === 'function' ? 'Supported' : 'Not supported'));
+        addResult(catJs, 'Arrow Functions & let/const', testJsSyntax('const f = (x) => x * 2; let y = f(2);') ? 'pass' : 'fail', 'ES6 syntax parsing check.', testJsSyntax('const f = (x) => x * 2;') ? 'Parsed OK' : 'SyntaxError');
+        addResult(catJs, 'Classes & Template Literals', testJsSyntax('class A { m(){ return `ok`; } }') ? 'pass' : 'fail', 'ES6 class and template string syntax.', testJsSyntax('class A {}') ? 'Parsed OK' : 'SyntaxError');
+        addResult(catJs, 'async / await', testJsSyntax('async function a(){ await Promise.resolve(1); }') ? 'pass' : 'fail', 'ES2017 async function syntax.', testJsSyntax('async function a(){ await Promise.resolve(1); }') ? 'Parsed OK' : 'SyntaxError');
+        addResult(catJs, 'Optional Chaining (?.)', testJsSyntax('var o={}; return o?.a?.b;') ? 'pass' : 'fail', 'ES2020 optional chaining operator.', testJsSyntax('var o={}; return o?.a?.b;') ? 'Parsed OK' : 'SyntaxError');
+        addResult(catJs, 'Nullish Coalescing (??)', testJsSyntax('var x = null ?? 1;') ? 'pass' : 'fail', 'ES2020 nullish coalescing operator.', testJsSyntax('var x = null ?? 1;') ? 'Parsed OK' : 'SyntaxError');
+        addResult(catJs, 'BigInt', (typeof window.BigInt === 'function') ? 'pass' : 'fail', 'Arbitrary precision integer support.', (typeof window.BigInt === 'function' ? 'Supported' : 'Not supported'));
+        addResult(catJs, 'Proxy & Reflect', (typeof window.Proxy === 'function' && typeof window.Reflect === 'object') ? 'pass' : 'fail', 'ES6 metaprogramming APIs.', (typeof window.Proxy === 'function' ? 'Supported' : 'Not supported'));
+        addResult(catJs, 'structuredClone', (typeof window.structuredClone === 'function') ? 'pass' : 'warn', 'Deep cloning via structured clone algorithm.', (typeof window.structuredClone === 'function' ? 'Supported' : 'Not supported'));
+
+        // 2. CSS & Layout
+        var catCss = '2. CSS & Layout';
+        addResult(catCss, 'Flexbox', cssSupports('display', 'flex') ? 'pass' : 'fail', 'CSS Flexible Box Layout.', cssSupports('display', 'flex') ? 'display: flex' : 'Unsupported');
+        addResult(catCss, 'CSS Grid', cssSupports('display', 'grid') ? 'pass' : 'fail', 'Two-dimensional CSS Grid Layout.', cssSupports('display', 'grid') ? 'display: grid' : 'Unsupported');
+        addResult(catCss, 'CSS Variables (--var)', cssSupports('--a', '0') ? 'pass' : 'fail', 'CSS Custom Properties.', cssSupports('--a', '0') ? 'Supported' : 'Unsupported');
+        addResult(catCss, 'position: sticky', (cssSupports('position', 'sticky') || cssSupports('position', '-webkit-sticky')) ? 'pass' : 'fail', 'Sticky positioned elements.', (cssSupports('position', 'sticky') || cssSupports('position', '-webkit-sticky')) ? 'Supported' : 'Unsupported');
+        addResult(catCss, 'backdrop-filter', (cssSupports('backdrop-filter', 'blur(4px)') || cssSupports('-webkit-backdrop-filter', 'blur(4px)')) ? 'pass' : 'warn', 'Translucent background blur effect.', (cssSupports('backdrop-filter', 'blur(4px)') || cssSupports('-webkit-backdrop-filter', 'blur(4px)')) ? 'Supported' : 'Not supported');
+        addResult(catCss, 'aspect-ratio', cssSupports('aspect-ratio', '16 / 9') ? 'pass' : 'warn', 'Native CSS aspect-ratio property.', cssSupports('aspect-ratio', '16 / 9') ? 'Supported' : 'Not supported');
+        addResult(catCss, 'clamp() / min() / max()', cssSupports('width', 'clamp(10px, 5vw, 100px)') ? 'pass' : 'warn', 'CSS math comparison functions.', cssSupports('width', 'clamp(10px, 5vw, 100px)') ? 'Supported' : 'Not supported');
+        addResult(catCss, 'Container Queries', cssSupports('container-type', 'inline-size') ? 'pass' : 'warn', 'CSS @container responsive queries.', cssSupports('container-type', 'inline-size') ? 'Supported' : 'Not supported');
+
+        // 3. Graphics & Media
+        var catMedia = '3. Graphics & Media';
+        var hasCanvas = false;
+        try {
+          var c = document.createElement('canvas');
+          hasCanvas = !!(c.getContext && c.getContext('2d'));
+        } catch (e) {}
+        addResult(catMedia, 'Canvas 2D', hasCanvas ? 'pass' : 'fail', '2D bitmap drawing surface.', hasCanvas ? 'getContext("2d") OK' : 'Unsupported');
+
+        var hasWebGL = false;
+        try {
+          var cg = document.createElement('canvas');
+          hasWebGL = !!(cg.getContext && (cg.getContext('webgl') || cg.getContext('experimental-webgl')));
+        } catch (e) {}
+        addResult(catMedia, 'WebGL 1', hasWebGL ? 'pass' : 'warn', 'Hardware-accelerated 3D graphics.', hasWebGL ? 'WebGL context OK' : 'Unavailable');
+
+        var hasWebGL2 = false;
+        try {
+          var cg2 = document.createElement('canvas');
+          hasWebGL2 = !!(cg2.getContext && cg2.getContext('webgl2'));
+        } catch (e) {}
+        addResult(catMedia, 'WebGL 2', hasWebGL2 ? 'pass' : 'warn', 'Next-gen 3D graphics context.', hasWebGL2 ? 'WebGL2 context OK' : 'Unavailable');
+
+        var hasSvg = !!(document.createElementNS && document.createElementNS('http://www.w3.org/2000/svg', 'svg').createSVGRect);
+        addResult(catMedia, 'Inline SVG', hasSvg ? 'pass' : 'fail', 'Scalable Vector Graphics rendering.', hasSvg ? 'Supported' : 'Unsupported');
+
+        var vid = document.createElement('video');
+        var mp4 = (vid && vid.canPlayType) ? vid.canPlayType('video/mp4; codecs="avc1.42E01E"') : '';
+        var webm = (vid && vid.canPlayType) ? vid.canPlayType('video/webm; codecs="vp8, vorbis"') : '';
+        var av1 = (vid && vid.canPlayType) ? vid.canPlayType('video/mp4; codecs="av01.0.05M.08"') : '';
+        addResult(catMedia, 'Video: MP4 (H.264)', mp4 === 'probably' ? 'pass' : (mp4 === 'maybe' ? 'warn' : 'fail'), 'Native H.264 video playback.', 'canPlayType: ' + (mp4 || 'none'));
+        addResult(catMedia, 'Video: WebM (VP8)', webm === 'probably' ? 'pass' : (webm === 'maybe' ? 'warn' : 'fail'), 'Open WebM video playback.', 'canPlayType: ' + (webm || 'none'));
+        addResult(catMedia, 'Video: AV1', av1 === 'probably' ? 'pass' : (av1 === 'maybe' ? 'warn' : 'fail'), 'Modern AV1 video codec.', 'canPlayType: ' + (av1 || 'none'));
+
+        var hasAudio = !!(window.AudioContext || window.webkitAudioContext);
+        addResult(catMedia, 'Web Audio API', hasAudio ? 'pass' : 'fail', 'Low-latency audio synthesis/processing.', hasAudio ? 'Supported' : 'Unsupported');
+
+        // 4. Storage & Network
+        var catStore = '4. Storage & Network';
+        var lsOk = false;
+        try {
+          if (window.localStorage) {
+            localStorage.setItem('__diag_t', '1');
+            localStorage.removeItem('__diag_t');
+            lsOk = true;
+          }
+        } catch (e) {}
+        addResult(catStore, 'localStorage', lsOk ? 'pass' : 'fail', 'Persistent key-value storage.', lsOk ? 'Read/Write OK' : 'Blocked or unavailable');
+        addResult(catStore, 'sessionStorage', !!window.sessionStorage ? 'pass' : 'fail', 'Per-tab session storage.', window.sessionStorage ? 'Supported' : 'Unsupported');
+        addResult(catStore, 'IndexedDB', !!window.indexedDB ? 'pass' : 'fail', 'Structured client-side database.', window.indexedDB ? 'Supported' : 'Unsupported');
+        addResult(catStore, 'Cache API', ('caches' in window) ? 'pass' : 'warn', 'Service Worker HTTP cache storage.', ('caches' in window) ? 'Supported' : 'Unavailable');
+        addResult(catStore, 'Fetch API', (typeof window.fetch === 'function') ? 'pass' : 'fail', 'Modern promise-based HTTP client.', (typeof window.fetch === 'function' ? 'Supported' : 'Use XMLHttpRequest'));
+        addResult(catStore, 'WebSocket', (typeof window.WebSocket === 'function') ? 'pass' : 'fail', 'Full-duplex socket communication.', (typeof window.WebSocket === 'function' ? 'Supported' : 'Unsupported'));
+        addResult(catStore, 'Service Worker', !!(navigator.serviceWorker) ? 'pass' : 'warn', 'Offline caching & background sync.', navigator.serviceWorker ? 'Supported' : 'Unavailable (check HTTPS)');
+        addResult(catStore, 'WebRTC (RTCPeerConnection)', !!(window.RTCPeerConnection || window.webkitRTCPeerConnection) ? 'pass' : 'warn', 'Peer-to-peer audio/video/data.', (window.RTCPeerConnection || window.webkitRTCPeerConnection) ? 'Supported' : 'Unavailable');
+
+        // 5. Device & Browser APIs
+        var catDev = '5. Device & Browser APIs';
+        addResult(catDev, 'Clipboard API', !!(navigator.clipboard && navigator.clipboard.writeText) ? 'pass' : 'warn', 'Async system clipboard access.', (navigator.clipboard && navigator.clipboard.writeText) ? 'Supported' : 'Fallback execCommand only');
+        addResult(catDev, 'Geolocation', !!navigator.geolocation ? 'pass' : 'fail', 'GPS / network location API.', navigator.geolocation ? 'Supported' : 'Unsupported');
+        addResult(catDev, 'Touch Events', ('ontouchstart' in window || navigator.maxTouchPoints > 0) ? 'pass' : 'warn', 'Multi-touch input detection.', 'maxTouchPoints: ' + (navigator.maxTouchPoints || 0));
+        addResult(catDev, 'Pointer Events', !!window.PointerEvent ? 'pass' : 'warn', 'Unified mouse/touch/pen input.', window.PointerEvent ? 'Supported' : 'Unsupported');
+        addResult(catDev, 'Gamepad API', (typeof navigator.getGamepads === 'function') ? 'pass' : 'warn', 'USB/Bluetooth controller support.', (typeof navigator.getGamepads === 'function') ? 'Supported' : 'Unsupported');
+        addResult(catDev, 'Notifications API', ('Notification' in window) ? 'pass' : 'warn', 'System desktop/mobile notifications.', ('Notification' in window) ? 'Supported' : 'Unsupported');
+        addResult(catDev, 'IntersectionObserver', !!window.IntersectionObserver ? 'pass' : 'warn', 'Async element visibility observer.', window.IntersectionObserver ? 'Supported' : 'Unsupported');
+        addResult(catDev, 'ResizeObserver', !!window.ResizeObserver ? 'pass' : 'warn', 'Element size change observer.', window.ResizeObserver ? 'Supported' : 'Unsupported');
+
+        // 6. Security & Crypto
+        var catSec = '6. Security & Crypto';
+        addResult(catSec, 'Secure Context (HTTPS)', window.isSecureContext ? 'pass' : 'warn', 'Required for SW, Clipboard, WebCrypto.', window.isSecureContext ? 'Secure Context' : 'Insecure / HTTP');
+        addResult(catSec, 'Web Crypto (subtle)', !!(window.crypto && window.crypto.subtle) ? 'pass' : 'fail', 'Native hardware-backed cryptography.', (window.crypto && window.crypto.subtle) ? 'Supported' : 'Unavailable');
+        addResult(catSec, 'WebAuthn (Credentials)', !!window.PublicKeyCredential ? 'pass' : 'warn', 'Passkeys & biometric authentication.', window.PublicKeyCredential ? 'Supported' : 'Unavailable');
+
+        // 7. Workers & Performance
+        var catPerf = '7. Workers & Performance';
+        addResult(catPerf, 'Web Workers', (typeof window.Worker === 'function') ? 'pass' : 'fail', 'Background JS thread execution.', (typeof window.Worker === 'function') ? 'Supported' : 'Unsupported');
+        addResult(catPerf, 'WebAssembly', (typeof window.WebAssembly === 'object') ? 'pass' : 'fail', 'Binary instruction format runtime.', (typeof window.WebAssembly === 'object' ? 'Supported' : 'Unsupported'));
+        addResult(catPerf, 'SharedArrayBuffer', (typeof window.SharedArrayBuffer === 'function') ? 'pass' : 'warn', 'Cross-thread shared memory (requires COOP/COEP).', (typeof window.SharedArrayBuffer === 'function') ? 'Available' : 'Unavailable/Isolated');
+        addResult(catPerf, 'requestAnimationFrame', (typeof window.requestAnimationFrame === 'function') ? 'pass' : 'fail', 'Smooth 60fps+ animation scheduling.', (typeof window.requestAnimationFrame === 'function') ? 'Supported' : 'Unsupported');
+        addResult(catPerf, 'Performance API', !!(window.performance && window.performance.now) ? 'pass' : 'fail', 'High-resolution timing.', (window.performance && window.performance.now) ? 'Supported' : 'Unsupported');
+
+        // 8. HTML5 & Forms
+        var catHtml = '8. HTML5 & Forms';
+        var inp = document.createElement('input');
+        function inputTypeOk(t) { inp.setAttribute('type', t); return inp.type === t; }
+        addResult(catHtml, 'input[type="date"]', inputTypeOk('date') ? 'pass' : 'warn', 'Native date picker control.', inputTypeOk('date') ? 'Supported' : 'Text fallback');
+        addResult(catHtml, 'input[type="color"]', inputTypeOk('color') ? 'pass' : 'warn', 'Native color picker control.', inputTypeOk('color') ? 'Supported' : 'Text fallback');
+        addResult(catHtml, '<dialog> Element', (typeof HTMLDialogElement === 'function') ? 'pass' : 'warn', 'Native modal dialog element.', (typeof HTMLDialogElement === 'function') ? 'Supported' : 'Unsupported');
+        addResult(catHtml, 'ES Modules (<script type=module>)', ('noModule' in document.createElement('script')) ? 'pass' : 'fail', 'Native JavaScript module loading.', ('noModule' in document.createElement('script')) ? 'Supported' : 'Unsupported');
+
+        renderSummary();
+        applyFilters();
+      }
+
+      function renderSummary() {
+        var pass = 0, warn = 0, fail = 0;
+        for (var i = 0; i < allResults.length; i++) {
+          if (allResults[i].status === 'pass') pass++;
+          else if (allResults[i].status === 'warn') warn++;
+          else fail++;
+        }
+        var total = allResults.length || 1;
+        var score = Math.round(((pass + warn * 0.5) / total) * 100);
+        if (el('scoreNum')) el('scoreNum').textContent = score + '%';
+        if (el('progressFill')) el('progressFill').style.width = score + '%';
+        if (el('statPass')) el('statPass').textContent = 'Pass: ' + pass;
+        if (el('statWarn')) el('statWarn').textContent = 'Partial: ' + warn;
+        if (el('statFail')) el('statFail').textContent = 'Fail: ' + fail;
+      }
+
+      function applyFilters() {
+        var container = el('resultsContainer');
+        var nav = el('catNav');
+        if (!container || !nav) return;
+
+        var q = (activeSearch || '').toLowerCase();
+        var groups = {};
+        var order = [];
+
+        for (var i = 0; i < allResults.length; i++) {
+          var r = allResults[i];
+          if (activeFilter !== 'all' && r.status !== activeFilter) continue;
+          if (q && (r.name.toLowerCase().indexOf(q) === -1 && r.detail.toLowerCase().indexOf(q) === -1 && r.category.toLowerCase().indexOf(q) === -1)) {
+            continue;
+          }
+          if (!groups[r.category]) {
+            groups[r.category] = [];
+            order.push(r.category);
+          }
+          groups[r.category].push(r);
+        }
+
+        if (!order.length) {
+          nav.innerHTML = '';
+          container.innerHTML = '<div class="hero" style="text-align:center;">No diagnostic tests match your current filter/search.</div>';
+          return;
+        }
+
+        var navHtml = '';
+        var sectionsHtml = '';
+        for (var c = 0; c < order.length; c++) {
+          var cat = order[c];
+          var slug = 'cat-' + c;
+          var list = groups[cat];
+          navHtml += '<a class="cat-link" href="#' + slug + '">' + escapeHtml(cat) + ' (' + list.length + ')</a>';
+
+          var cardsHtml = '';
+          for (var j = 0; j < list.length; j++) {
+            var item = list[j];
+            var badgeText = item.status === 'pass' ? 'Supported' : (item.status === 'warn' ? 'Partial' : 'Unsupported');
+            cardsHtml +=
+              '<div class="card-wrap">' +
+                '<div class="card">' +
+                  '<div class="card-head">' +
+                    '<h3 class="card-name">' + escapeHtml(item.name) + '</h3>' +
+                    '<span class="badge badge-' + item.status + '">' + badgeText + '</span>' +
+                  '</div>' +
+                  '<p class="card-desc">' + escapeHtml(item.desc) + '</p>' +
+                  '<div class="card-detail">' + escapeHtml(item.detail) + '</div>' +
+                '</div>' +
+              '</div>';
+          }
+
+          sectionsHtml +=
+            '<section class="cat-section" id="' + slug + '">' +
+              '<div class="cat-header">' +
+                '<h2 class="cat-title">' + escapeHtml(cat) + '</h2>' +
+                '<span class="cat-summary">' + list.length + ' test' + (list.length === 1 ? '' : 's') + '</span>' +
+              '</div>' +
+              '<div class="cards-grid">' + cardsHtml + '</div>' +
+            '</section>';
+        }
+
+        nav.innerHTML = navHtml;
+        container.innerHTML = sectionsHtml;
+      }
+
+      function exportReport() {
+        try {
+          var data = JSON.stringify(activeExternalReport || buildReportObject(false), null, 2);
+          var blob = new Blob([data], { type: 'application/json' });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url;
+          a.download = 'browser-diagnostics-report.json';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showNotice('JSON report downloaded.');
+        } catch (e) {
+          copyTextFallback(JSON.stringify(activeExternalReport || buildReportObject(false), null, 2), 'JSON report');
+        }
+      }
+
+      /* =====================================================================
+         Pure ES5 Zero-Dependency QR Code Generator (Versions 1-10, ECC L)
+         ===================================================================== */
+      var QR = (function () {
+        // Capacity in bytes for Byte mode, ECC Level L, Versions 1..10
+        var BYTE_CAP = [0, 17, 32, 53, 78, 106, 134, 154, 192, 230, 271];
+        // Total codewords and EC codewords (Level L) for Versions 1..10
+        var TOTAL_CW = [0, 26, 44, 70, 100, 134, 172, 196, 242, 292, 346];
+        var EC_CW    = [0, 7, 10, 15, 20, 26, 18, 20, 24, 30, 18];
+        var BLOCKS   = [0, 1, 1, 1, 1, 1, 2, 2, 2, 2, 4];
+        var ALIGN_POS = [
+          [], [], [6, 18], [6, 22], [6, 26], [6, 30], [6, 34],
+          [6, 22, 38], [6, 24, 42], [6, 26, 46], [6, 28, 50]
+        ];
+
+        // GF(256) tables
+        var EXP = new Array(256);
+        var LOG = new Array(256);
+        (function initGF() {
+          var x = 1;
+          for (var i = 0; i < 255; i++) {
+            EXP[i] = x;
+            LOG[x] = i;
+            x <<= 1;
+            if (x & 0x100) x ^= 0x11d;
+          }
+          for (var j = 255; j < 512; j++) EXP[j] = EXP[j - 255];
+        })();
+
+        function gfMul(a, b) {
+          if (a === 0 || b === 0) return 0;
+          return EXP[LOG[a] + LOG[b]];
+        }
+
+        function rsGeneratorPoly(ecLen) {
+          var poly = [1];
+          for (var i = 0; i < ecLen; i++) {
+            var next = new Array(poly.length + 1);
+            for (var k = 0; k < next.length; k++) next[k] = 0;
+            for (var j = 0; j < poly.length; j++) {
+              next[j] ^= poly[j];
+              next[j + 1] ^= gfMul(poly[j], EXP[i]);
+            }
+            poly = next;
+          }
+          return poly;
+        }
+
+        function rsEncode(data, ecLen) {
+          var gen = rsGeneratorPoly(ecLen);
+          var rem = new Array(ecLen);
+          for (var i = 0; i < ecLen; i++) rem[i] = 0;
+          for (var d = 0; d < data.length; d++) {
+            var factor = data[d] ^ rem[0];
+            rem.shift();
+            rem.push(0);
+            for (var j = 0; j < ecLen; j++) {
+              rem[j] ^= gfMul(gen[j + 1], factor);
+            }
+          }
+          return rem;
+        }
+
+        function toUtf8Bytes(str) {
+          var bytes = [];
+          for (var i = 0; i < str.length; i++) {
+            var c = str.charCodeAt(i);
+            if (c < 0x80) {
+              bytes.push(c);
+            } else if (c < 0x800) {
+              bytes.push(0xc0 | (c >> 6), 0x80 | (c & 0x3f));
+            } else if (c >= 0xd800 && c <= 0xdbff && i + 1 < str.length) {
+              var lo = str.charCodeAt(++i);
+              var cp = 0x10000 + ((c - 0xd800) << 10) + (lo - 0xdc00);
+              bytes.push(
+                0xf0 | (cp >> 18),
+                0x80 | ((cp >> 12) & 0x3f),
+                0x80 | ((cp >> 6) & 0x3f),
+                0x80 | (cp & 0x3f)
+              );
+            } else {
+              bytes.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 0x3f), 0x80 | (c & 0x3f));
+            }
+          }
+          return bytes;
+        }
+
+        function chooseVersion(byteLen) {
+          for (var v = 1; v <= 10; v++) {
+            if (byteLen <= BYTE_CAP[v]) return v;
+          }
+          return -1;
+        }
+
+        function buildMatrix(version, dataBytes) {
+          var size = version * 4 + 17;
+          var mat = [];
+          var reserved = [];
+          for (var r = 0; r < size; r++) {
+            mat[r] = [];
+            reserved[r] = [];
+            for (var c = 0; c < size; c++) {
+              mat[r][c] = false;
+              reserved[r][c] = false;
+            }
+          }
+
+          function placeFinder(row, col) {
+            for (var dr = -1; dr <= 7; dr++) {
+              for (var dc = -1; dc <= 7; dc++) {
+                var rr = row + dr, cc = col + dc;
+                if (rr < 0 || rr >= size || cc < 0 || cc >= size) continue;
+                var dark = (dr >= 0 && dr <= 6 && (dc === 0 || dc === 6)) ||
+                           (dc >= 0 && dc <= 6 && (dr === 0 || dr === 6)) ||
+                           (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4);
+                mat[rr][cc] = dark;
+                reserved[rr][cc] = true;
+              }
+            }
+          }
+
+          placeFinder(0, 0);
+          placeFinder(0, size - 7);
+          placeFinder(size - 7, 0);
+
+          // Timing patterns
+          for (var t = 8; t < size - 8; t++) {
+            var darkT = (t % 2 === 0);
+            mat[6][t] = darkT; reserved[6][t] = true;
+            mat[t][6] = darkT; reserved[t][6] = true;
+          }
+
+          // Alignment patterns
+          var ap = ALIGN_POS[version];
+          for (var ai = 0; ai < ap.length; ai++) {
+            for (var aj = 0; aj < ap.length; aj++) {
+              var ar = ap[ai], ac = ap[aj];
+              if (reserved[ar][ac]) continue;
+              for (var dr = -2; dr <= 2; dr++) {
+                for (var dc = -2; dc <= 2; dc++) {
+                  var darkA = (Math.abs(dr) === 2 || Math.abs(dc) === 2 || (dr === 0 && dc === 0));
+                  mat[ar + dr][ac + dc] = darkA;
+                  reserved[ar + dr][ac + dc] = true;
+                }
+              }
+            }
+          }
+
+          // Dark module
+          mat[size - 8][8] = true;
+          reserved[size - 8][8] = true;
+
+          // Reserve format info areas
+          for (var f = 0; f < 8; f++) {
+            reserved[8][f] = true;
+            reserved[8][size - 1 - f] = true;
+            reserved[f][8] = true;
+            reserved[size - 1 - f][8] = true;
+          }
+          reserved[8][8] = true;
+
+          // Version info for V7+
+          if (version >= 7) {
+            var vBits = version;
+            var vRem = vBits;
+            for (var vb = 0; vb < 12; vb++) vRem = (vRem << 1) ^ ((vRem >> 11) ? 0x1f25 : 0);
+            var vInfo = (version << 12) | vRem;
+            for (var vi = 0; vi < 18; vi++) {
+              var bit = ((vInfo >> vi) & 1) === 1;
+              var vr = Math.floor(vi / 3);
+              var vc = size - 11 + (vi % 3);
+              mat[vr][vc] = bit; reserved[vr][vc] = true;
+              mat[vc][vr] = bit; reserved[vc][vr] = true;
+            }
+          }
+
+          // Build bit stream (Byte mode = 0100)
+          var bits = [];
+          function pushBits(val, len) {
+            for (var b = len - 1; b >= 0; b--) bits.push((val >> b) & 1);
+          }
+          var ccLen = version < 10 ? 8 : 16;
+          pushBits(4, 4);
+          pushBits(dataBytes.length, ccLen);
+          for (var i = 0; i < dataBytes.length; i++) pushBits(dataBytes[i], 8);
+
+          var totalCw = TOTAL_CW[version];
+          var ecPerBlock = EC_CW[version];
+          var numBlocks = BLOCKS[version];
+          var ecCw = ecPerBlock * numBlocks;
+          var totalDataCw = totalCw - ecCw;
+          var totalBits = totalDataCw * 8;
+
+          var termLen = Math.min(4, totalBits - bits.length);
+          if (termLen > 0) pushBits(0, termLen);
+          while (bits.length % 8 !== 0) bits.push(0);
+
+          var dataCw = [];
+          for (var bi = 0; bi < bits.length; bi += 8) {
+            var byteVal = 0;
+            for (var k = 0; k < 8; k++) byteVal = (byteVal << 1) | bits[bi + k];
+            dataCw.push(byteVal);
+          }
+          var padToggle = 0;
+          while (dataCw.length < totalDataCw) {
+            dataCw.push(padToggle === 0 ? 0xec : 0x11);
+            padToggle ^= 1;
+          }
+
+          // Split into blocks & interleave
+          var shortCount = numBlocks - (totalDataCw % numBlocks);
+          var shortLen = Math.floor(totalDataCw / numBlocks);
+          var dBlocks = [], eBlocks = [], offset = 0;
+          for (var p = 0; p < numBlocks; p++) {
+            var len = shortLen + (p >= shortCount ? 1 : 0);
+            var blk = dataCw.slice(offset, offset + len);
+            offset += len;
+            dBlocks.push(blk);
+            eBlocks.push(rsEncode(blk, ecPerBlock));
+          }
+          var finalCw = [];
+          var maxLen = shortLen + (shortCount < numBlocks ? 1 : 0);
+          for (var cIdx = 0; cIdx < maxLen; cIdx++) {
+            for (var p2 = 0; p2 < numBlocks; p2++) {
+              if (cIdx < dBlocks[p2].length) finalCw.push(dBlocks[p2][cIdx]);
+            }
+          }
+          for (var eIdx = 0; eIdx < ecPerBlock; eIdx++) {
+            for (var p3 = 0; p3 < numBlocks; p3++) {
+              finalCw.push(eBlocks[p3][eIdx]);
+            }
+          }
+
+          // Place data bits in zig-zag
+          var bitIdx = 0;
+          var totalFinalBits = finalCw.length * 8;
+          var dir = -1;
+          for (var col = size - 1; col > 0; col -= 2) {
+            if (col === 6) col = 5;
+            for (var rStep = 0; rStep < size; rStep++) {
+              var row = (dir === -1) ? (size - 1 - rStep) : rStep;
+              for (var cOff = 0; cOff < 2; cOff++) {
+                var cc = col - cOff;
+                if (reserved[row][cc]) continue;
+                var dBit = 0;
+                if (bitIdx < totalFinalBits) {
+                  dBit = (finalCw[bitIdx >> 3] >> (7 - (bitIdx & 7))) & 1;
+                  bitIdx++;
+                }
+                mat[row][cc] = (dBit === 1);
+              }
+            }
+            dir = -dir;
+          }
+
+          // Apply mask 0 ((r + c) % 2 === 0)
+          for (var mr = 0; mr < size; mr++) {
+            for (var mc = 0; mc < size; mc++) {
+              if (!reserved[mr][mc] && ((mr + mc) % 2 === 0)) {
+                mat[mr][mc] = !mat[mr][mc];
+              }
+            }
+          }
+
+          // Format info for ECC L (01), Mask 0 (000) -> 01000
+          var fmt = 0x08;
+          var fRem = fmt;
+          for (var fb = 0; fb < 10; fb++) fRem = (fRem << 1) ^ ((fRem >> 9) ? 0x537 : 0);
+          var fmtBits = ((fmt << 10) | fRem) ^ 0x5412;
+
+          for (var i2 = 0; i2 < 15; i2++) {
+            var fBit = ((fmtBits >> i2) & 1) === 1;
+            if (i2 < 6) mat[8][i2] = fBit;
+            else if (i2 === 6) mat[8][7] = fBit;
+            else if (i2 === 7) mat[8][8] = fBit;
+            else if (i2 === 8) mat[7][8] = fBit;
+            else mat[14 - i2][8] = fBit;
+
+            if (i2 < 8) mat[size - 1 - i2][8] = fBit;
+            else mat[8][size - 15 + i2] = fBit;
+          }
+
+          return { version: version, size: size, matrix: mat };
+        }
+
+        function encode(text) {
+          var bytes = toUtf8Bytes(text);
+          var ver = chooseVersion(bytes.length);
+          if (ver === -1) return null;
+          return buildMatrix(ver, bytes);
+        }
+
+        function toSvg(qr, moduleSize) {
+          var px = moduleSize || 4;
+          var quiet = 4;
+          var total = (qr.size + quiet * 2) * px;
+          var rects = [];
+          for (var r = 0; r < qr.size; r++) {
+            for (var c = 0; c < qr.size; c++) {
+              if (qr.matrix[r][c]) {
+                rects.push('<rect x="' + ((c + quiet) * px) + '" y="' + ((r + quiet) * px) + '" width="' + px + '" height="' + px + '"></rect>');
+              }
+            }
+          }
+          return '<svg xmlns="http://www.w3.org/2000/svg" width="' + total + '" height="' + total + '" viewBox="0 0 ' + total + ' ' + total + '" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#ffffff"></rect><g fill="#0f172a">' + rects.join('') + '</g></svg>';
+        }
+
+        return { encode: encode, toSvg: toSvg, maxBytes: BYTE_CAP[10] };
+      })();
+
+      /* =====================================================================
+         Base64URL & Report Serialization / Parsing
+         ===================================================================== */
+      var B64_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+
+      function toBase64Url(str) {
+        var bytes = [];
+        for (var i = 0; i < str.length; i++) {
+          var c = str.charCodeAt(i);
+          if (c < 0x80) bytes.push(c);
+          else if (c < 0x800) bytes.push(0xc0 | (c >> 6), 0x80 | (c & 0x3f));
+          else bytes.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 0x3f), 0x80 | (c & 0x3f));
+        }
+        var out = '';
+        for (var j = 0; j < bytes.length; j += 3) {
+          var b0 = bytes[j];
+          var b1 = (j + 1 < bytes.length) ? bytes[j + 1] : 0;
+          var b2 = (j + 2 < bytes.length) ? bytes[j + 2] : 0;
+          var has1 = (j + 1 < bytes.length);
+          var has2 = (j + 2 < bytes.length);
+          var n = (b0 << 16) | (b1 << 8) | b2;
+          out += B64_CHARS.charAt((n >> 18) & 63);
+          out += B64_CHARS.charAt((n >> 12) & 63);
+          out += has1 ? B64_CHARS.charAt((n >> 6) & 63) : '';
+          out += has2 ? B64_CHARS.charAt(n & 63) : '';
+        }
+        return out;
+      }
+
+      function fromBase64Url(b64) {
+        var clean = b64.replace(/[^A-Za-z0-9\-_]/g, '');
+        var bytes = [];
+        var buf = 0, bits = 0;
+        for (var i = 0; i < clean.length; i++) {
+          var idx = B64_CHARS.indexOf(clean.charAt(i));
+          if (idx < 0) continue;
+          buf = (buf << 6) | idx;
+          bits += 6;
+          if (bits >= 8) {
+            bits -= 8;
+            bytes.push((buf >> bits) & 0xff);
+          }
+        }
+        var str = '';
+        for (var j = 0; j < bytes.length; j++) {
+          var b = bytes[j];
+          if (b < 0x80) str += String.fromCharCode(b);
+          else if ((b & 0xe0) === 0xc0 && j + 1 < bytes.length) {
+            str += String.fromCharCode(((b & 0x1f) << 6) | (bytes[++j] & 0x3f));
+          } else if ((b & 0xf0) === 0xe0 && j + 2 < bytes.length) {
+            str += String.fromCharCode(((b & 0x0f) << 12) | ((bytes[++j] & 0x3f) << 6) | (bytes[++j] & 0x3f));
+          }
+        }
+        return str;
+      }
+
+      function buildReportObject(compactOnly) {
+        var compact = [];
+        for (var i = 0; i < allResults.length; i++) {
+          var r = allResults[i];
+          if (compactOnly && r.status === 'pass') continue;
+          compact.push({
+            c: r.category.replace(/^\d+\.\s*/, ''),
+            n: r.name,
+            s: r.status === 'pass' ? 'P' : (r.status === 'warn' ? 'W' : 'F'),
+            d: compactOnly ? r.detail.slice(0, 60) : r.detail
+          });
+        }
+        return {
+          v: 1,
+          compact: !!compactOnly,
+          ts: (new Date().toISOString) ? new Date().toISOString() : String(new Date()),
+          ua: (navigator.userAgent || '').slice(0, 140),
+          vp: (window.innerWidth || 0) + 'x' + (window.innerHeight || 0) + '@' + (window.devicePixelRatio || 1) + 'x',
+          results: compactOnly ? compact : allResults
+        };
+      }
+
+      function formatPlainSummary(report) {
+        var list = report.results || [];
+        var p = 0, w = 0, f = 0;
+        var fails = [];
+        for (var i = 0; i < list.length; i++) {
+          var st = list[i].s || list[i].status;
+          var nm = list[i].n || list[i].name;
+          if (st === 'P' || st === 'pass') p++;
+          else if (st === 'W' || st === 'warn') { w++; fails.push(nm + ' (Partial)'); }
+          else { f++; fails.push(nm + ' (Fail)'); }
+        }
+        var lines = [
+          'Browser Diagnostics Report',
+          'Viewport: ' + (report.vp || 'n/a'),
+          'UA: ' + (report.ua || 'n/a'),
+          'Counts: Pass=' + p + ' Partial=' + w + ' Fail=' + f
+        ];
+        if (fails.length) lines.push('Issues: ' + fails.slice(0, 12).join(', '));
+        return lines.join('\n');
+      }
+
+      function formatMarkdownReport(report) {
+        var list = report.results || [];
+        var lines = [
+          '### Browser Diagnostic Report',
+          '- **Viewport:** ' + (report.vp || 'n/a'),
+          '- **User-Agent:** `' + (report.ua || 'n/a') + '`',
+          '',
+          '| Feature | Status | Detail |',
+          '| --- | --- | --- |'
+        ];
+        for (var i = 0; i < list.length; i++) {
+          var item = list[i];
+          var st = item.s || item.status || '';
+          var label = (st === 'P' || st === 'pass') ? 'PASS' : ((st === 'W' || st === 'warn') ? 'WARN' : 'FAIL');
+          var nm = item.n || item.name || '';
+          var dt = (item.d || item.detail || '').replace(/\|/g, '/');
+          lines.push('| ' + nm + ' | ' + label + ' | ' + dt + ' |');
+        }
+        return lines.join('\n');
+      }
+
+      function getBaseViewerUrl() {
+        return String(location.href || '').split('#')[0];
+      }
+
+      function copyTextFallback(text, label) {
+        var done = false;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(function () {
+              showNotice(label + ' copied to clipboard.');
+            }, function () {
+              execCopyFallback(text, label);
+            });
+            return;
+          }
+        } catch (e) {}
+        execCopyFallback(text, label);
+      }
+
+      function execCopyFallback(text, label) {
+        try {
+          var ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.top = '-1000px';
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          done = document.execCommand('copy');
+          document.body.removeChild(ta);
+          showNotice(done ? (label + ' copied.') : ('Select and copy ' + label + ' manually.'));
+        } catch (e) {
+          showNotice('Copy unavailable; select text manually.');
+        }
+      }
+
+      /* =====================================================================
+         External Viewer Rendering & Hash Parsing
+         ===================================================================== */
+      function normalizeReport(raw) {
+        if (!raw || typeof raw !== 'object') return null;
+        var items = raw.results || raw.items || [];
+        var normalized = [];
+        for (var i = 0; i < items.length; i++) {
+          var it = items[i];
+          var stRaw = it.s || it.status || 'fail';
+          var status = (stRaw === 'P' || stRaw === 'pass') ? 'pass' : ((stRaw === 'W' || stRaw === 'warn') ? 'warn' : 'fail');
+          normalized.push({
+            category: it.c || it.category || 'Diagnostic',
+            name: it.n || it.name || 'Test',
+            status: status,
+            detail: it.d || it.detail || ''
+          });
+        }
+        return {
+          ts: raw.ts || raw.generatedAt || '',
+          ua: raw.ua || raw.userAgent || '',
+          vp: raw.vp || (raw.viewport ? (raw.viewport.width + 'x' + raw.viewport.height) : ''),
+          compact: !!raw.compact,
+          results: normalized
+        };
+      }
+
+      function parsePayloadInput(input) {
+        var s = (input || '').replace(/^\s+|\s+$/g, '');
+        if (!s) return null;
+        var hashIdx = s.indexOf('#diag=');
+        if (hashIdx !== -1) s = s.slice(hashIdx + 6);
+        else if (s.indexOf('diag=') === 0) s = s.slice(5);
+
+        if (s.charAt(0) === '{') {
+          try { return normalizeReport(JSON.parse(s)); } catch (e) { return null; }
+        }
+        try {
+          var decoded = fromBase64Url(s);
+          if (decoded && decoded.charAt(0) === '{') {
+            return normalizeReport(JSON.parse(decoded));
+          }
+        } catch (e) {}
+        return null;
+      }
+
+      function renderExternalViewer(report, targetPrefix) {
+        var isMain = (targetPrefix === 'main');
+        var p = 0, w = 0, f = 0;
+        var issues = [];
+        var rowsHtml = '';
+
+        for (var i = 0; i < report.results.length; i++) {
+          var r = report.results[i];
+          if (r.status === 'pass') p++;
+          else if (r.status === 'warn') { w++; issues.push(r.name + ' (Partial)'); }
+          else { f++; issues.push(r.name + ' (Unsupported)'); }
+
+          var badgeLabel = r.status === 'pass' ? 'Supported' : (r.status === 'warn' ? 'Partial' : 'Unsupported');
+          rowsHtml +=
+            '<tr>' +
+              '<td>' + escapeHtml(r.category) + '</td>' +
+              '<td><strong>' + escapeHtml(r.name) + '</strong></td>' +
+              '<td><span class="badge badge-' + r.status + '">' + badgeLabel + '</span></td>' +
+              '<td class="mono">' + escapeHtml(r.detail) + '</td>' +
+            '</tr>';
+        }
+
+        var statsHtml =
+          '<span class="stat-pill stat-pass">Pass: ' + p + '</span>' +
+          '<span class="stat-pill stat-warn">Partial: ' + w + '</span>' +
+          '<span class="stat-pill stat-fail">Fail: ' + f + '</span>';
+
+        var issueHtml = issues.length
+          ? '<div class="card-detail"><strong>Issues / Partial Features:</strong> ' + escapeHtml(issues.join(' &bull; ')) + '</div>'
+          : '<div class="card-detail">No failing or partial features in this report.</div>';
+
+        if (isMain) {
+          activeExternalReport = report;
+          el('externalViewerSection').style.display = '';
+          el('liveSummarySection').style.display = 'none';
+          el('catNav').style.display = 'none';
+          el('resultsContainer').style.display = 'none';
+          el('extViewerMeta').textContent = 'Viewport: ' + (report.vp || 'n/a') + ' | UA: ' + (report.ua || 'n/a') + (report.compact ? ' | Compact Summary' : ' | Full Report');
+          el('extViewerStats').innerHTML = statsHtml;
+          el('extViewerFails').innerHTML = issueHtml;
+          el('extViewerRows').innerHTML = rowsHtml;
+        } else {
+          el('pastePreviewBox').innerHTML =
+            '<div class="ext-viewer-banner">' +
+              '<div class="stat-row" style="margin-bottom:10px;">' + statsHtml + '</div>' +
+              issueHtml +
+              '<div class="ext-table-wrap"><table class="ext-table"><thead><tr><th>Category</th><th>Feature</th><th>Status</th><th>Details</th></tr></thead><tbody>' + rowsHtml + '</tbody></table></div>' +
+            '</div>';
+        }
+      }
+
+      function exitExternalViewer() {
+        activeExternalReport = null;
+        el('externalViewerSection').style.display = 'none';
+        el('liveSummarySection').style.display = '';
+        el('catNav').style.display = '';
+        el('resultsContainer').style.display = '';
+        if (location.hash && location.hash.indexOf('#diag=') === 0) {
+          try { history.replaceState(null, '', getBaseViewerUrl()); } catch (e) { location.hash = ''; }
+        }
+      }
+
+      /* =====================================================================
+         QR Code Rendering & Multi-Chunking
+         ===================================================================== */
+      function renderShareModal(initialTab) {
+        var sourceReport = activeExternalReport || buildReportObject(el('chkCompactQr').checked);
+        var compact = el('chkCompactQr').checked;
+        var urlMode = el('chkQrUrlMode').checked;
+
+        var reportForPayload = activeExternalReport ? buildReportObject(compact) : sourceReport;
+        var jsonStr = JSON.stringify(reportForPayload);
+        var b64 = toBase64Url(jsonStr);
+        var baseUrl = getBaseViewerUrl();
+        var fullHashUrl = baseUrl + '#diag=' + b64;
+
+        el('shareUrlBox').value = fullHashUrl;
+        el('payloadBox').value = b64;
+
+        // Build QR chunks
+        var stage = el('qrStage');
+        var warnEl = el('qrWarning');
+        var byteInfo = el('qrByteInfo');
+
+        var prefix = urlMode ? (baseUrl + '#diag=') : '';
+        var maxChunkData = Math.max(24, QR.maxBytes - prefix.length - 12);
+
+        var chunks = [];
+        if (b64.length <= maxChunkData) {
+          chunks.push(prefix + b64);
+        } else {
+          var totalParts = Math.ceil(b64.length / maxChunkData);
+          if (totalParts > 6) totalParts = 6; // cap visual cards for readability
+          var step = Math.ceil(b64.length / totalParts);
+          for (var i = 0; i < totalParts; i++) {
+            var part = b64.slice(i * step, (i + 1) * step);
+            var tag = 'P' + (i + 1) + '/' + totalParts + ':';
+            chunks.push(urlMode ? (baseUrl + '#diag=' + tag + part) : (tag + part));
+          }
+        }
+
+        byteInfo.textContent = 'Payload: ' + b64.length + ' b64 chars | Chunks: ' + chunks.length;
+
+        var html = '';
+        var rendered = 0;
+        for (var c = 0; c < chunks.length; c++) {
+          var qr = QR.encode(chunks[c]);
+          if (!qr) {
+            html += '<div class="qr-card"><div class="qr-card-title">Part ' + (c + 1) + ' (Too Large)</div><div class="qr-meta">Enable "Compact Summary Only" or use Share Link / Copy tab.</div></div>';
+            continue;
+          }
+          rendered++;
+          var modSize = qr.size > 45 ? 3 : 4;
+          html +=
+            '<div class="qr-card">' +
+              '<div class="qr-card-title">QR Code ' + (c + 1) + ' of ' + chunks.length + ' (v' + qr.version + ')</div>' +
+              QR.toSvg(qr, modSize) +
+              '<div class="qr-meta">' + chunks[c].length + ' chars</div>' +
+            '</div>';
+        }
+        stage.innerHTML = html;
+
+        if (chunks.length > 1) {
+          warnEl.textContent = 'Report split into ' + chunks.length + ' QR codes for phone camera scannability. Toggle "Compact Summary Only" for a single QR when possible.';
+        } else if (rendered === 0) {
+          warnEl.textContent = 'Payload exceeds QR capacity even with chunking. Use the Share Link & Copy tab.';
+        } else {
+          warnEl.textContent = 'Single scannable QR code generated.';
+        }
+
+        if (initialTab) {
+          switchModalTab(initialTab);
+        }
+        el('shareModal').className = 'modal-backdrop open';
+      }
+
+      function switchModalTab(tabName) {
+        var btns = el('modalTabs').getElementsByTagName('button');
+        for (var i = 0; i < btns.length; i++) {
+          btns[i].className = (btns[i].getAttribute('data-tab') === tabName) ? 'tab-btn active' : 'tab-btn';
+        }
+        var panels = ['qr', 'share', 'viewer'];
+        for (var j = 0; j < panels.length; j++) {
+          var p = el('tab-' + panels[j]);
+          p.className = (panels[j] === tabName) ? 'tab-panel active' : 'tab-panel';
+        }
+      }
+
+      function openPopupViewer() {
+        var report = activeExternalReport || buildReportObject(false);
+        var win = window.open('', '_blank', 'width=820,height=680,scrollbars=yes');
+        if (!win) {
+          showNotice('Pop-up blocked; use Copy Markdown or Share URL instead.');
+          return;
+        }
+        var doc = '<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Diagnostic Report</title><style>body{font-family:sans-serif;padding:24px;max-width:860px;margin:0 auto;}pre{white-space:pre-wrap;background:#f4f6f9;padding:16px;border-radius:8px;}</style></head><body><h2>Browser Diagnostic Report</h2><pre>' + escapeHtml(formatPlainSummary(report) + '\n\n' + formatMarkdownReport(report)) + '</pre></body></html>';
+        win.document.open();
+        win.document.write(doc);
+        win.document.close();
+      }
+
+      /* =====================================================================
+         Existing Runner & Event Wiring
+         ===================================================================== */
+      function bindEvents() {
+        el('btnRunAll').onclick = function () {
+          exitExternalViewer();
+          runAllTests();
+          showNotice('All diagnostic tests re-run.');
+        };
+        el('btnExport').onclick = exportReport;
+        el('btnTheme').onclick = toggleTheme;
+        el('btnShareViewer').onclick = function () { renderShareModal('qr'); };
+        el('btnExtOpenModal').onclick = function () { renderShareModal('qr'); };
+        el('btnExitExternal').onclick = function () {
+          exitExternalViewer();
+          runAllTests();
+        };
+        el('btnCloseModal').onclick = function () { el('shareModal').className = 'modal-backdrop'; };
+        el('shareModal').onclick = function (ev) {
+          if (ev.target === el('shareModal')) el('shareModal').className = 'modal-backdrop';
+        };
+
+        var tabBtns = el('modalTabs').getElementsByTagName('button');
+        for (var t = 0; t < tabBtns.length; t++) {
+          (function (btn) {
+            btn.onclick = function () { switchModalTab(btn.getAttribute('data-tab')); };
+          })(tabBtns[t]);
+        }
+
+        el('chkCompactQr').onchange = function () { renderShareModal(); };
+        el('chkQrUrlMode').onchange = function () { renderShareModal(); };
+
+        el('btnCopyUrl').onclick = function () { copyTextFallback(el('shareUrlBox').value, 'Share URL'); };
+        el('btnCopySummary').onclick = function () { copyTextFallback(formatPlainSummary(activeExternalReport || buildReportObject(false)), 'Plain-text summary'); };
+        el('btnCopyMarkdown').onclick = function () { copyTextFallback(formatMarkdownReport(activeExternalReport || buildReportObject(false)), 'Markdown report'); };
+        el('btnCopyJson').onclick = function () { copyTextFallback(JSON.stringify(activeExternalReport || buildReportObject(false), null, 2), 'JSON report'); };
+        el('btnOpenPopup').onclick = openPopupViewer;
+
+        el('btnLoadPasted').onclick = function () {
+          var parsed = parsePayloadInput(el('pastePayloadBox').value);
+          if (!parsed) {
+            showNotice('Could not parse payload. Paste a #diag= URL, base64url string, or JSON.');
+            return;
+          }
+          renderExternalViewer(parsed, 'preview');
+          renderExternalViewer(parsed, 'main');
+          showNotice('Loaded report into External Viewer.');
+        };
+
+        el('btnClearPasted').onclick = function () {
+          el('pastePayloadBox').value = '';
+          el('pastePreviewBox').innerHTML = '';
+        };
+
+        el('searchInput').oninput = function () {
+          activeSearch = this.value || '';
+          applyFilters();
+        };
+
+        var pills = el('filterPills').getElementsByTagName('button');
+        for (var i = 0; i < pills.length; i++) {
+          (function (pill) {
+            pill.onclick = function () {
+              for (var j = 0; j < pills.length; j++) {
+                pills[j].className = 'pill';
+              }
+              pill.className = 'pill active';
+              activeFilter = pill.getAttribute('data-filter');
+              applyFilters();
+            };
+          })(pills[i]);
+        }
+
+        if (window.addEventListener) {
+          window.addEventListener('resize', updateEnvironment, false);
+          window.addEventListener('hashchange', checkHashViewer, false);
+        }
+      }
+
+      function checkHashViewer() {
+        var h = location.hash || '';
+        if (h.indexOf('#diag=') === 0) {
+          var parsed = parsePayloadInput(h);
+          if (parsed) {
+            renderExternalViewer(parsed, 'main');
+            showNotice('Opened shared report in External Viewer.');
+          }
+        }
+      }
+
+      initTheme();
+      bindEvents();
+      runAllTests();
+      checkHashViewer();
+    })();
+  </script>
+</body>
+</html>
